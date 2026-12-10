@@ -64,10 +64,6 @@
   }
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 ::selection {
   background-color: #2596be;
   color: #ffffff;
@@ -103,3 +99,143 @@ html {
   animation: chatbot-pulse 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite !important;
 }
 
+
+/* Article body rendered from WordPress post HTML (see BlogDetailPage) */
+.wp-article p {
+  margin: 1rem 0;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: #404040;
+}
+.wp-article h2 {
+  margin: 2.5rem 0 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #f5f5f5;
+  font-size: 1.625rem;
+  line-height: 1.25;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  color: #171717;
+  scroll-margin-top: 7rem;
+}
+.wp-article h3,
+.wp-article h4 {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: #171717;
+}
+.wp-article ul,
+.wp-article ol {
+  margin: 1rem 0;
+  padding-inline-start: 1.5rem;
+}
+.wp-article ul {
+  list-style: disc;
+}
+.wp-article ol {
+  list-style: decimal;
+}
+.wp-article li {
+  margin: 0.5rem 0;
+  line-height: 1.7;
+  color: #404040;
+}
+.wp-article strong,
+.wp-article b {
+  font-weight: 600;
+  color: #171717;
+}
+.wp-article a {
+  color: #2596be;
+  text-decoration: underline;
+}
+.wp-article blockquote {
+  margin: 1.5rem 0;
+  padding: 1.5rem;
+  border-inline-start: 4px solid #171717;
+  border-radius: 1rem;
+  background: #fafafa;
+  font-style: italic;
+}
+.wp-article hr {
+  margin: 2rem 0;
+  border-color: #e5e5e5;
+}
+.wp-article img {
+  margin: 1.5rem 0;
+  max-width: 100%;
+  height: auto;
+  border-radius: 1rem;
+}
+.wp-article table {
+  width: 100%;
+  margin: 1.5rem 0;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.wp-article th,
+.wp-article td {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #e5e5e5;
+  text-align: start;
+}
+
+/* Decorative loops: transform/opacity only, so they run on the compositor thread */
+@keyframes jmb-float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(var(--jmb-distance, 6px)); }
+}
+@keyframes jmb-nudge-x {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(var(--jmb-distance, 4px)); }
+}
+@keyframes jmb-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(var(--jmb-scale, 1.2)); }
+}
+@keyframes jmb-glow {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.1; }
+}
+.jmb-float-y { animation: jmb-float-y 2.5s ease-in-out infinite; }
+.jmb-nudge-x { animation: jmb-nudge-x 2s ease-in-out infinite; }
+.jmb-breathe { animation: jmb-breathe 2s ease-in-out infinite; }
+.jmb-glow { animation: jmb-glow 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .jmb-float-y, .jmb-nudge-x, .jmb-breathe, .jmb-glow { animation: none; }
+}
+
+/* WordPress content shown inside the app (WpContentPage): Elementor hides widgets until
+   its entrance animation runs, which may never fire once the nodes have been moved */
+.jmb-wp-content .elementor-invisible {
+  visibility: visible !important;
+}
+
+/* Headings: balanced line breaks everywhere; on phones long words may break instead of overflowing */
+h1, h2, h3 {
+  text-wrap: balance;
+}
+@media (max-width: 640px) {
+  h1, h2 {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Lenis smooth scroll */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }
+
+/* While the chat is open, hide the CookieYes "revisit consent" badge (it covered the chat input) */
+body.jmb-chat-open .cky-btn-revisit-wrapper { display: none !important; }
+
+/* Right-to-left languages (Hebrew): directional icons point the other way */
+[dir='rtl'] .lucide-arrow-right,
+[dir='rtl'] .lucide-arrow-left,
+[dir='rtl'] .lucide-chevron-right,
+[dir='rtl'] .lucide-chevron-left,
+[dir='rtl'] .lucide-log-in {
+  transform: scaleX(-1);
+}

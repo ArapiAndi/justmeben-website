@@ -167,11 +167,11 @@ export const RiskDisclaimer: React.FC = () => {
                 {contactLines.map((line, i) => (
                   <React.Fragment key={i}>
                     {i > 0 && <br />}
-                    {line.includes('www.ico.org.uk') ? (
+                    {line.includes('www.fca.org.uk') ? (
                       <>
-                        {boldLabel(line.replace('www.ico.org.uk', '').trimEnd())}{' '}
-                        <a href="https://www.ico.org.uk/make-a-complaint/" target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
-                          www.ico.org.uk
+                        {boldLabel(line.replace('www.fca.org.uk', '').trimEnd())}{' '}
+                        <a href="https://www.fca.org.uk/contact" target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
+                          www.fca.org.uk
                         </a>
                       </>
                     ) : (

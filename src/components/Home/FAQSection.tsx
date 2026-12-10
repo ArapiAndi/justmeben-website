@@ -1,7 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   HelpCircle,
+  BookOpen,
   ChevronDown,
   Search,
   Coins,
@@ -14,16 +15,25 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { isWpMode } from '../../config/wp';
+import { RotatingWords } from '../RotatingWords';
 import { useLanguage } from '../../context/LanguageContext';
 
 interface FAQItem {
   id: string;
-  category: 'all' | 'crowdfunding' | 'mezzanine' | 'real-estate' | 'advisory';
+  category: 'all' | 'fundamentals' | 'crowdfunding' | 'mezzanine' | 'real-estate' | 'advisory';
   categoryLabel: string;
   question: string;
   answer: string;
   keyPoints?: string[];
   badge?: string;
+  sections?: FAQBlock[];
+}
+
+interface FAQBlock {
+  heading?: string;
+  text?: string;
+  items?: string[];
 }
 
 export const FAQSection: React.FC = () => {
@@ -33,21 +43,27 @@ export const FAQSection: React.FC = () => {
   const tOpt = (key: string): string | undefined => { const v = t(key); return v === key ? undefined : v; };
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [expandedId, setExpandedId] = useState<string | null>('faq-1');
+  const [expandedId, setExpandedId] = useState<string | null>('faq-9');
 
   const faqCategories: Record<number, FAQItem['category']> = { 1: 'crowdfunding', 2: 'mezzanine', 3: 'mezzanine', 4: 'crowdfunding', 5: 'real-estate', 6: 'real-estate', 7: 'advisory', 8: 'advisory' };
-  const faqData: FAQItem[] = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({
+  // 9-14 are the "fundamentals" questions carried over from the original home page: shown first
+  // 15 = "What Is a Club Deal?", placed right after Venture Capital
+  const faqData: FAQItem[] = (isWpMode ? [9, 10, 11, 12, 15, 13, 14] : [9, 10, 11, 12, 15, 13, 14, 1, 2, 3, 4, 5, 6, 7, 8]).map((n) => ({
     id: `faq-${n}`,
-    category: faqCategories[n],
-    categoryLabel: t(`faqSection.faq${n}Category`),
+    category: faqCategories[n] ?? 'fundamentals',
+    categoryLabel: n >= 9 ? t('faqSection.tabFundamentals') : t(`faqSection.faq${n}Category`),
     badge: tOpt(`faqSection.faq${n}Badge`),
     question: t(`faqSection.faq${n}Question`),
     answer: t(`faqSection.faq${n}Answer`),
     keyPoints: tArr(`faqSection.faq${n}KeyPoints`),
+    sections: (t(`faqSection.faq${n}Sections`) as unknown as FAQBlock[] | string) instanceof Array
+      ? (t(`faqSection.faq${n}Sections`) as unknown as FAQBlock[])
+      : undefined,
   }));
 
   const categories = [
     { id: 'all', label: t('faqSection.allQuestions'), icon: HelpCircle },
+    { id: 'fundamentals', label: t('faqSection.tabFundamentals'), icon: BookOpen },
     { id: 'crowdfunding', label: t('faqSection.tabCrowdfunding'), icon: Coins },
     { id: 'mezzanine', label: t('faqSection.tabMezzanine'), icon: Layers },
     { id: 'real-estate', label: t('faqSection.tabRealEstate'), icon: Building2 },
@@ -65,6 +81,9 @@ export const FAQSection: React.FC = () => {
         item.categoryLabel.toLowerCase().includes(searchQuery.toLowerCase()) ||
         item.keyPoints?.some((kp) =>
           kp.toLowerCase().includes(searchQuery.toLowerCase())
+        ) ||
+        item.sections?.some((b) =>
+          [b.heading, b.text, ...(b.items || [])].join(' ').toLowerCase().includes(searchQuery.toLowerCase())
         );
       return matchesCategory && matchesSearch;
     });
@@ -77,11 +96,12 @@ export const FAQSection: React.FC = () => {
   return (
     <section
       id="faq-section"
-      className="py-24 sm:py-32 px-4 sm:px-6 lg:px-12 bg-white text-[#121316] relative border-t border-neutral-200/70"
+      className={`px-4 sm:px-6 lg:px-12 bg-white text-[#121316] relative border-t border-neutral-200/70 ${isWpMode ? 'py-16 sm:py-24' : 'py-24 sm:py-32'}`}
     >
       <div className="max-w-7xl mx-auto">
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
+        {/* Section Header (WordPress: the Q&As open directly, the heading lives in the hero) */}
+        <div className={`text-center max-w-3xl mx-auto ${isWpMode ? 'mb-0' : 'mb-16'}`}>
+          {!isWpMode && (
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -92,17 +112,21 @@ export const FAQSection: React.FC = () => {
             <span>{t('faqSection.badge')}</span>
           </motion.div>
 
+          )}
+          {!isWpMode && (
           <motion.h2
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
             id="faq-heading"
-            className="text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight text-neutral-900 leading-[1.18] mb-6"
+            className={`font-normal tracking-tight text-neutral-900 leading-[1.18] mb-6 text-balance ${isWpMode ? 'text-2xl sm:text-3xl md:text-4xl' : 'text-3xl sm:text-4xl md:text-5xl'}`}
           >
             {t('faqSection.headline')}
           </motion.h2>
+          )}
 
+          {!isWpMode && (
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -112,9 +136,11 @@ export const FAQSection: React.FC = () => {
           >
             {t('faqSection.description')}
           </motion.p>
+          )}
         </div>
 
         {/* Filter Bar & Search Input */}
+        {!isWpMode && (
         <div className="mb-12 flex flex-col md:flex-row items-center justify-between gap-4">
           {/* Category Tabs */}
           <div
@@ -164,6 +190,7 @@ export const FAQSection: React.FC = () => {
           </div>
         </div>
 
+        )}
         {/* FAQ Accordion List */}
         {filteredFaqs.length > 0 ? (
           <div id="faq-accordion-list" className="space-y-4">
@@ -197,7 +224,7 @@ export const FAQSection: React.FC = () => {
                         {index + 1}
                       </span>
                       <div>
-                        <div className="flex items-center gap-2 mb-1">
+                        <div className={`flex items-center gap-2 mb-1 ${isWpMode ? 'hidden' : ''}`}>
                           <span className="text-[11px] font-semibold text-[#155e78] uppercase tracking-wider">
                             {faq.categoryLabel}
                           </span>
@@ -235,9 +262,48 @@ export const FAQSection: React.FC = () => {
                         className="overflow-hidden"
                       >
                         <div className="px-6 pb-6 pt-2 sm:px-8 sm:pb-8 text-neutral-600 border-t border-neutral-200/60">
-                          <p className="text-sm sm:text-base font-light leading-relaxed text-neutral-700 mb-5">
-                            {faq.answer}
-                          </p>
+                          {faq.answer && (
+                            <p className="text-sm sm:text-base font-light leading-relaxed text-neutral-700 mb-5">
+                              {faq.answer}
+                            </p>
+                          )}
+
+                          {faq.sections && faq.sections.length > 0 && (
+                            <div className="space-y-5 mb-5">
+                              {faq.sections.map((block, bIdx) => (
+                                <div key={bIdx} className="space-y-2">
+                                  {block.heading && (
+                                    <h4 className="text-sm font-semibold text-neutral-900">{block.heading}</h4>
+                                  )}
+                                  {block.text && (
+                                    <p className="text-sm sm:text-base font-light leading-relaxed text-neutral-700 whitespace-pre-line">{block.text}</p>
+                                  )}
+                                  {block.items && block.items.length > 0 && (
+                                    <ul className="space-y-1.5 text-sm text-neutral-700">
+                                      {block.items.map((item, iIdx) => (
+                                        <li key={iIdx} className="flex items-start gap-2 leading-relaxed">
+                                          <CheckCircle2 className="w-4 h-4 text-[#2596be] flex-shrink-0 mt-0.5" />
+                                          <span>
+                                            {(() => {
+                                              // "Label: text" → bold label (also "Label : text" in French)
+                                              const m = item.match(/^([^:]{2,40}?)\s?:\s(.+)$/s);
+                                              return m ? (
+                                                <>
+                                                  <strong className="font-semibold text-neutral-900">{m[1]}:</strong> {m[2]}
+                                                </>
+                                              ) : (
+                                                item
+                                              );
+                                            })()}
+                                          </span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          )}
 
                           {faq.keyPoints && faq.keyPoints.length > 0 && (
                             <div className="p-4 sm:p-5 rounded-xl bg-white border border-neutral-200/80 shadow-xs space-y-2.5">
@@ -287,7 +353,7 @@ export const FAQSection: React.FC = () => {
           </div>
         )}
 
-        {/* Interactive Consultation CTA Card */}
+        {isWpMode ? null : (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -320,6 +386,7 @@ export const FAQSection: React.FC = () => {
             </button>
           </div>
         </motion.div>
+        )}
       </div>
     </section>
   );

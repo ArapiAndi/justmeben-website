@@ -1,7 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { useLanguage } from '../context/LanguageContext';
+import { prepareArticleHtml } from '../services/wpPosts';
 import { ArrowLeft, Clock, Eye, Share2, Bookmark, Check, Calendar, User, Sparkles, ChevronRight, Edit3, Link2 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { CoverImage } from '../components/CoverImage';
+import { scrollToY } from '../components/SmoothScroll';
 
 export const BlogDetailPage: React.FC = () => {
   const {
@@ -11,10 +15,13 @@ export const BlogDetailPage: React.FC = () => {
     setCurrentPage,
     navigateToArticle,
     articles,
+    articlesLoading,
+    loadArticleContent,
     isAdminAuthenticated,
     setEditingArticleId,
   } = useApp();
 
+  const { t, language } = useLanguage();
   const [copied, setCopied] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
 
@@ -25,6 +32,21 @@ export const BlogDetailPage: React.FC = () => {
       incrementViews(selectedArticleSlug);
     }
   }, [selectedArticleSlug]);
+
+  // WordPress articles: the body is fetched on demand, then sanitised for rendering
+  useEffect(() => {
+    if (selectedArticleSlug && article?.source === 'wp') {
+      loadArticleContent(selectedArticleSlug);
+    }
+  }, [selectedArticleSlug, article?.id]);
+
+  const wpContent = useMemo(
+    () =>
+      article?.source === 'wp' && article.contentHtml !== undefined
+        ? prepareArticleHtml(article.contentHtml, article.title)
+        : null,
+    [article?.source, article?.contentHtml, article?.title]
+  );
 
   useEffect(() => {
     const handleScroll = () => {
@@ -37,34 +59,48 @@ export const BlogDetailPage: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  if (!article && articlesLoading) {
+    return (
+      <div className="pt-36 pb-24 max-w-3xl mx-auto px-4 text-center text-sm text-neutral-500">
+        {t('blogPage.loading')}
+      </div>
+    );
+  }
+
   if (!article) {
     return (
       <div className="pt-36 pb-24 max-w-3xl mx-auto px-4 text-center space-y-6">
-        <h2 className="text-3xl font-normal text-neutral-900">Articolo non trovato</h2>
-        <p className="text-neutral-500">L'articolo richiesto potrebbe essere stato rimosso o spostato.</p>
+        <h2 className="text-3xl font-normal text-neutral-900">{t('blogPage.notFound')}</h2>
+        <p className="text-neutral-500">{t('blogPage.notFoundDesc')}</p>
         <button
           onClick={() => setCurrentPage('blog')}
           className="px-6 py-2.5 rounded-full bg-neutral-900 text-white text-sm font-semibold"
         >
-          Torna al Blog
+          {t('blogPage.backToBlog')}
         </button>
       </div>
     );
   }
 
   // Generate Table of Contents headings from markdown content
-  const headings = article.content
-    .split('\n')
-    .filter((line) => line.startsWith('## '))
-    .map((line) => line.replace('## ', '').trim());
+  const isWpArticle = article.source === 'wp';
+  const headings: { id: string; text: string }[] = isWpArticle
+    ? wpContent?.headings ?? []
+    : article.content
+        .split('\n')
+        .filter((line) => line.startsWith('## '))
+        .map((line) => line.replace('## ', '').trim())
+        .map((text) => ({ id: text.toLowerCase().replace(/[^a-z0-9]+/g, '-'), text }));
 
   // Related articles (same category or others)
-  const relatedArticles = articles
-    .filter((a) => a.id !== article.id && a.status === 'published')
-    .slice(0, 3);
+  const otherArticles = articles.filter((a) => a.id !== article.id && a.status === 'published');
+  const relatedArticles = [
+    ...otherArticles.filter((a) => a.category === article.category),
+    ...otherArticles.filter((a) => a.category !== article.category),
+  ].slice(0, 3);
 
   const handleCopyLink = () => {
-    navigator.clipboard.writeText(window.location.href);
+    navigator.clipboard.writeText(article.link || window.location.href);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };
@@ -72,7 +108,7 @@ export const BlogDetailPage: React.FC = () => {
   const handleEditThisArticle = () => {
     setEditingArticleId(article.id);
     setCurrentPage('editor');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToY(0);
   };
 
   // Helper to render inline markdown (bold, italic, code)
@@ -223,12 +259,12 @@ export const BlogDetailPage: React.FC = () => {
           <button
             onClick={() => {
               setCurrentPage('blog');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              scrollToY(0);
             }}
             className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-600 hover:text-neutral-900 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Tutti gli Articoli</span>
+            <span>{t('blogPage.backToAll')}</span>
           </button>
 
           <div className="flex items-center gap-3">
@@ -247,7 +283,7 @@ export const BlogDetailPage: React.FC = () => {
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-neutral-200 text-xs font-medium text-neutral-700 hover:bg-neutral-50 transition-colors shadow-xs cursor-pointer"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Share2 className="w-3.5 h-3.5" />}
-              <span>{copied ? 'Link Copiato!' : 'Condividi'}</span>
+              <span>{copied ? t('blogPage.linkCopied') : t('blogPage.share')}</span>
             </button>
           </div>
         </div>
@@ -261,22 +297,30 @@ export const BlogDetailPage: React.FC = () => {
             <span className="text-xs text-neutral-400">•</span>
             <span className="flex items-center gap-1 text-xs text-neutral-500">
               <Calendar className="w-3.5 h-3.5" />
-              {new Date(article.publishedAt).toLocaleDateString('it-IT', {
+              {new Date(article.publishedAt).toLocaleDateString(language, {
                 year: 'numeric',
                 month: 'long',
                 day: 'numeric',
               })}
             </span>
-            <span className="text-xs text-neutral-400">•</span>
-            <span className="flex items-center gap-1 text-xs text-neutral-500">
-              <Clock className="w-3.5 h-3.5" />
-              {article.readingTime}
-            </span>
-            <span className="text-xs text-neutral-400">•</span>
-            <span className="flex items-center gap-1 text-xs text-neutral-500">
-              <Eye className="w-3.5 h-3.5" />
-              {article.viewsCount} letture
-            </span>
+            {article.readingTime && (
+              <>
+                <span className="text-xs text-neutral-400">•</span>
+                <span className="flex items-center gap-1 text-xs text-neutral-500">
+                  <Clock className="w-3.5 h-3.5" />
+                  {article.readingTime}
+                </span>
+              </>
+            )}
+            {!isWpArticle && (
+              <>
+                <span className="text-xs text-neutral-400">•</span>
+                <span className="flex items-center gap-1 text-xs text-neutral-500">
+                  <Eye className="w-3.5 h-3.5" />
+                  {article.viewsCount} {t('blogPage.reads')}
+                </span>
+              </>
+            )}
           </div>
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-normal text-neutral-900 tracking-tight leading-[1.14]">
@@ -289,13 +333,8 @@ export const BlogDetailPage: React.FC = () => {
         </div>
 
         {/* Cover Image */}
-        <div className="rounded-3xl overflow-hidden shadow-xl aspect-[16/9] mb-12 bg-neutral-900">
-          <img
-            src={article.coverImage}
-            alt={article.title}
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover"
-          />
+        <div className="relative rounded-3xl overflow-hidden shadow-xl aspect-[16/9] mb-12 bg-neutral-900">
+          <CoverImage src={article.coverImage} alt={article.title} />
         </div>
 
         {/* AI Key Takeaways Callout Card */}
@@ -303,7 +342,7 @@ export const BlogDetailPage: React.FC = () => {
           <div className="mb-10 p-6 sm:p-8 rounded-3xl bg-amber-500/10 border border-amber-300/60 text-amber-950 space-y-3 shadow-sm">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amber-900">
               <Sparkles className="w-4 h-4 text-amber-600" />
-              <span>Punti Chiave & Executive Summary</span>
+              <span>{t('blogPage.keyTakeaways')}</span>
             </div>
             <ul className="space-y-2 pt-1">
               {article.keyTakeaways.map((takeaway, idx) => (
@@ -320,19 +359,18 @@ export const BlogDetailPage: React.FC = () => {
         {headings.length > 1 && (
           <div className="p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs mb-10 space-y-3">
             <div className="text-xs font-bold uppercase tracking-widest text-neutral-400">
-              Indice dei Contenuti
+              {t('blogPage.toc')}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               {headings.map((h, i) => {
-                const anchor = h.toLowerCase().replace(/[^a-z0-9]+/g, '-');
                 return (
                   <a
                     key={i}
-                    href={`#${anchor}`}
+                    href={`#${h.id}`}
                     className="text-neutral-700 hover:text-neutral-950 hover:underline flex items-center gap-1.5 py-0.5 truncate"
                   >
                     <span className="text-neutral-400 font-mono text-[10px]">0{i + 1}.</span>
-                    <span className="truncate">{h}</span>
+                    <span className="truncate">{h.text}</span>
                   </a>
                 );
               })}
@@ -341,16 +379,28 @@ export const BlogDetailPage: React.FC = () => {
         )}
 
         {/* Main Article Body */}
-        <div className="prose prose-neutral max-w-none text-neutral-800 font-light leading-relaxed mb-16">
-          {renderMarkdownContent(article.content)}
-        </div>
+        {isWpArticle ? (
+          wpContent ? (
+            <div
+              id="wp-article-body"
+              className="wp-article max-w-none text-neutral-800 font-light leading-relaxed mb-16"
+              dangerouslySetInnerHTML={{ __html: wpContent.html }}
+            />
+          ) : (
+            <div className="py-12 text-center text-sm text-neutral-500 mb-16">{t('blogPage.loading')}</div>
+          )
+        ) : (
+          <div className="prose prose-neutral max-w-none text-neutral-800 font-light leading-relaxed mb-16">
+            {renderMarkdownContent(article.content)}
+          </div>
+        )}
 
         {/* Internal Link Suggestions */}
         {article.internalLinkSuggestions && article.internalLinkSuggestions.length > 0 && (
           <div className="my-12 p-6 sm:p-8 rounded-3xl bg-neutral-900 text-white space-y-4 shadow-xl">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-cyan-300">
               <Link2 className="w-4 h-4" />
-              <span>Approfondimenti & Risorse Justmeben LTD</span>
+              <span>{t('blogPage.resources')}</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
               {article.internalLinkSuggestions.map((link, idx) => (
@@ -359,7 +409,7 @@ export const BlogDetailPage: React.FC = () => {
                   onClick={() => {
                     const page = link.suggestedPage.replace('/', '');
                     setCurrentPage(page || 'home');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    scrollToY(0);
                   }}
                   className="text-left p-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 transition-all group"
                 >
@@ -377,7 +427,7 @@ export const BlogDetailPage: React.FC = () => {
         {/* Tags row */}
         {article.tags && article.tags.length > 0 && (
           <div className="py-6 border-t border-b border-neutral-200 flex flex-wrap items-center gap-2">
-            <span className="text-xs text-neutral-400 font-medium mr-2">Tag Articolo:</span>
+            <span className="text-xs text-neutral-400 font-medium mr-2">{t('blogPage.tagsLabel')}</span>
             {article.tags.map((t) => (
               <span
                 key={t}
@@ -394,16 +444,16 @@ export const BlogDetailPage: React.FC = () => {
           <div className="pt-16 space-y-8">
             <div className="flex items-center justify-between">
               <h3 className="text-2xl font-normal text-neutral-900 tracking-tight">
-                Altri Articoli Consigliati
+                {t('blogPage.related')}
               </h3>
               <button
                 onClick={() => {
                   setCurrentPage('blog');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  scrollToY(0);
                 }}
                 className="text-xs font-semibold text-neutral-900 hover:underline"
               >
-                Vedi Tutti
+                {t('blogPage.viewAll')}
               </button>
             </div>
 
@@ -415,12 +465,8 @@ export const BlogDetailPage: React.FC = () => {
                   className="group bg-white rounded-2xl overflow-hidden border border-neutral-200/80 shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
                 >
                   <div>
-                    <div className="aspect-[16/10] overflow-hidden bg-neutral-900">
-                      <img
-                        src={rel.coverImage}
-                        alt={rel.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
+                    <div className="relative aspect-[16/10] overflow-hidden bg-neutral-900">
+                      <CoverImage src={rel.coverImage} alt={rel.title} className="group-hover:scale-105 transition-transform duration-300" />
                     </div>
                     <div className="p-4 space-y-2">
                       <div className="text-[11px] font-medium text-neutral-500">{rel.category}</div>
@@ -431,7 +477,7 @@ export const BlogDetailPage: React.FC = () => {
                   </div>
                   <div className="p-4 pt-0 text-[11px] text-neutral-400 flex items-center justify-between">
                     <span>{rel.readingTime}</span>
-                    <span className="font-semibold text-neutral-900">Leggi →</span>
+                    <span className="font-semibold text-neutral-900">{t('blog.readBtn')} →</span>
                   </div>
                 </div>
               ))}

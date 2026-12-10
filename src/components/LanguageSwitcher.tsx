@@ -4,14 +4,14 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import type { Language } from '../locales/translations';
 
-const languages: { code: Language; label: string; flag: string }[] = [
-  { code: 'en', label: 'English', flag: '🇬🇧' },
-  { code: 'it', label: 'Italiano', flag: '🇮🇹' },
-  { code: 'es', label: 'Español', flag: '🇪🇸' },
-  { code: 'fr', label: 'Français', flag: '🇫🇷' },
-  { code: 'de', label: 'Deutsch', flag: '🇩🇪' },
-  { code: 'he', label: 'עברית', flag: '🇮🇱' },
-  { code: 'pt', label: 'Português', flag: '🇧🇷' },
+const languages: { code: Language; label: string }[] = [
+  { code: 'en', label: 'English' },
+  { code: 'it', label: 'Italiano' },
+  { code: 'es', label: 'Español' },
+  { code: 'fr', label: 'Français' },
+  { code: 'de', label: 'Deutsch' },
+  { code: 'he', label: 'עברית' },
+  { code: 'pt', label: 'Português' },
 ];
 
 export const LanguageSwitcher: React.FC = () => {
@@ -27,10 +27,11 @@ export const LanguageSwitcher: React.FC = () => {
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-2 px-3 py-2 rounded-full bg-white/10 hover:bg-white/15 text-white text-xs font-medium border border-white/20 hover:border-white/40 backdrop-blur-md transition-all duration-200 group"
-        title="Switch Language"
+        title={currentLang?.label}
+        aria-label={currentLang?.label}
+        aria-expanded={isOpen}
       >
-        <span className="text-base">{currentLang?.flag}</span>
-        <span className="hidden sm:inline">{currentLang?.label}</span>
+        <span className="font-semibold tracking-wider uppercase">{currentLang?.code}</span>
         <motion.div
           animate={{ rotate: isOpen ? 180 : 0 }}
           transition={{ duration: 0.3 }}
@@ -63,7 +64,6 @@ export const LanguageSwitcher: React.FC = () => {
                       : 'text-white/80 hover:bg-white/10 hover:text-white'
                   }`}
                 >
-                  <span className="text-lg">{lang.flag}</span>
                   <div className="flex-1 text-left">
                     <div className="font-semibold">{lang.label}</div>
                   </div>

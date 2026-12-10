@@ -4,6 +4,8 @@ import { useLanguage } from '../../context/LanguageContext';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { ArrowRight, TrendingUp, Award, Building } from 'lucide-react';
 import { useParallax } from '../../hooks/useParallax';
+import { isWpMode } from '../../config/wp';
+import { scrollToY } from '../SmoothScroll';
 
 export const AboutSection: React.FC = () => {
   const { setCurrentPage } = useApp();
@@ -119,13 +121,14 @@ export const AboutSection: React.FC = () => {
               {t('about.sectionDesc')}
             </p>
 
+            {!isWpMode && (
             <div className="pt-2">
               <motion.button
                 whileHover={{ x: 4 }}
                 id="more-on-approach-btn"
                 onClick={() => {
                   setCurrentPage('about');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  scrollToY(0);
                 }}
                 className="inline-flex items-center gap-2 text-sm sm:text-base font-semibold text-[#2596be] border-b-2 border-[#2596be]/40 pb-0.5 hover:text-[#175d77] hover:border-[#175d77] transition-all group cursor-pointer"
               >
@@ -133,6 +136,7 @@ export const AboutSection: React.FC = () => {
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </motion.button>
             </div>
+            )}
           </motion.div>
         </div>
 

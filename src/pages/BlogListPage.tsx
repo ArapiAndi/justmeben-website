@@ -1,13 +1,20 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { useLanguage } from '../context/LanguageContext';
+import { isWpMode } from '../config/wp';
 import { Search, Clock, Eye, Sparkles, Tag, ArrowRight, BookOpen, Filter } from 'lucide-react';
 import { motion } from 'motion/react';
+import { CoverImage } from '../components/CoverImage';
+import { scrollToY } from '../components/SmoothScroll';
 
 export const BlogListPage: React.FC = () => {
-  const { articles, categories, navigateToArticle, setCurrentPage } = useApp();
+  const { articles, articlesLoading, categories, navigateToArticle, setCurrentPage } = useApp();
+  const { t, language } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const PAGE_SIZE = 12;
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   // Filter only published articles for public readers
   const publishedArticles = articles.filter((a) => a.status === 'published');
@@ -31,6 +38,9 @@ export const BlogListPage: React.FC = () => {
 
   // Featured article (first marked as featured or first published)
   const featuredArticle = publishedArticles.find((a) => a.featured) || publishedArticles[0];
+  const showFeatured = !searchQuery && selectedCategory === 'all' && !selectedTag && !!featuredArticle;
+  // The featured article is not repeated in the grid below it
+  const gridArticles = showFeatured ? filteredArticles.filter((a) => a.id !== featuredArticle.id) : filteredArticles;
 
   // All unique tags
   const allTags = Array.from(
@@ -42,29 +52,34 @@ export const BlogListPage: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
         {/* Header Title & Admin Shortcut */}
         <div className="flex flex-col md:flex-row md:items-end justify-between pt-8 pb-12 gap-6">
-          <div className="max-w-2xl space-y-3">
+          <div className="max-w-3xl space-y-3">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-neutral-500">
               <BookOpen className="w-3.5 h-3.5 text-neutral-900" />
-              <span>Justmeben LTD Advisory Insights</span>
+              <span>{t('blogPage.eyebrow')}</span>
             </div>
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-normal text-neutral-900 tracking-tight leading-[1.12]">
-              Advisory, Real Estate & Crowdfunding Insights
+            <h1 className="text-[2rem] sm:text-5xl md:text-[3.25rem] font-normal text-neutral-900 tracking-tight leading-[1.12] text-balance">
+              {t('blogPage.title')}
             </h1>
             <p className="text-base sm:text-lg text-neutral-600 font-light leading-relaxed">
-              Analisi di mercato, approfondimenti su finanza immobiliare, guide al crowdfunding, debito mezzanino e strategie di private equity.
+              {t('blogPage.subtitle')}
+            </p>
+            <p className="text-sm sm:text-base text-neutral-500 font-light leading-relaxed">
+              {t('blogPage.subtitle2')}
             </p>
           </div>
 
-          <button
-            onClick={() => {
-              setCurrentPage('admin');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="flex items-center gap-2 px-5 py-3 rounded-full bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-semibold shadow-md transition-all self-start md:self-auto cursor-pointer"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
-            <span>Genera Articolo con AI</span>
-          </button>
+          {!isWpMode && (
+            <button
+              onClick={() => {
+                setCurrentPage('admin');
+                scrollToY(0);
+              }}
+              className="flex items-center gap-2 px-5 py-3 rounded-full bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-semibold shadow-md transition-all self-start md:self-auto cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
+              <span>Genera Articolo con AI</span>
+            </button>
+          )}
         </div>
 
         {/* Search & Category Filter Pills */}
@@ -74,15 +89,18 @@ export const BlogListPage: React.FC = () => {
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cerca per titolo o parole chiave (es. Crowdfunding, Mezzanino, Real Estate, Valutazione, Private Equity)..."
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setVisibleCount(PAGE_SIZE);
+              }}
+              placeholder={t('blogPage.searchPlaceholder')}
               className="w-full pl-11 pr-4 py-3 rounded-2xl bg-neutral-50 border border-neutral-200 text-sm focus:outline-none focus:border-neutral-400 transition-colors"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <span className="text-xs text-neutral-400 font-medium mr-2 flex items-center gap-1">
-              <Filter className="w-3 h-3" /> Categoria:
+              <Filter className="w-3 h-3" /> {t('blogPage.categoryLabel')}
             </span>
             <button
               onClick={() => {
@@ -95,7 +113,7 @@ export const BlogListPage: React.FC = () => {
                   : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
               }`}
             >
-              Tutte le Categorie ({publishedArticles.length})
+              {t('blogPage.allCategories')} ({publishedArticles.length})
             </button>
             {categories.map((cat) => (
               <button
@@ -103,6 +121,7 @@ export const BlogListPage: React.FC = () => {
                 onClick={() => {
                   setSelectedCategory(cat.name);
                   setSelectedTag(null);
+                  setVisibleCount(PAGE_SIZE);
                 }}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors ${
                   selectedCategory === cat.name
@@ -119,7 +138,7 @@ export const BlogListPage: React.FC = () => {
           {allTags.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-neutral-100 text-xs">
               <span className="text-neutral-400 mr-2 flex items-center gap-1">
-                <Tag className="w-3 h-3" /> Tag popolari:
+                <Tag className="w-3 h-3" /> {t('blogPage.popularTags')}
               </span>
               {allTags.slice(0, 8).map((t) => (
                 <button
@@ -139,7 +158,7 @@ export const BlogListPage: React.FC = () => {
         </div>
 
         {/* Featured Article Card (if no search filter applied) */}
-        {!searchQuery && selectedCategory === 'all' && !selectedTag && featuredArticle && (
+        {showFeatured && (
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
@@ -147,14 +166,13 @@ export const BlogListPage: React.FC = () => {
             className="mb-16 rounded-3xl overflow-hidden bg-neutral-950 text-white shadow-2xl cursor-pointer group grid grid-cols-1 lg:grid-cols-12 border border-neutral-800"
           >
             <div className="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto overflow-hidden">
-              <img
+              <CoverImage
                 src={featuredArticle.coverImage}
                 alt={featuredArticle.title}
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 filter brightness-90"
+                className="group-hover:scale-105 transition-transform duration-700 filter brightness-90"
               />
               <div className="absolute top-6 left-6 px-3 py-1 rounded-full bg-amber-500/90 text-black text-xs font-bold uppercase tracking-wider">
-                In Evidenza
+                {t('blogPage.featured')}
               </div>
             </div>
 
@@ -164,11 +182,15 @@ export const BlogListPage: React.FC = () => {
                   <span className="px-2.5 py-1 rounded-full bg-white/15 text-white text-[11px]">
                     {featuredArticle.category}
                   </span>
-                  <span>•</span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    {featuredArticle.readingTime}
-                  </span>
+                  {featuredArticle.readingTime && (
+                    <>
+                      <span>•</span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        {featuredArticle.readingTime}
+                      </span>
+                    </>
+                  )}
                 </div>
 
                 <h2 className="text-2xl sm:text-3xl font-normal text-white group-hover:text-amber-200 transition-colors leading-snug">
@@ -180,21 +202,9 @@ export const BlogListPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="pt-6 border-t border-neutral-800 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <img
-                    src={featuredArticle.author.avatar}
-                    alt={featuredArticle.author.name}
-                    className="w-9 h-9 rounded-full object-cover border border-white/20"
-                  />
-                  <div>
-                    <div className="text-xs font-medium text-white">{featuredArticle.author.name}</div>
-                    <div className="text-[10px] text-neutral-400">{featuredArticle.author.role}</div>
-                  </div>
-                </div>
-
+              <div className="pt-6 border-t border-neutral-800 flex items-center justify-end">
                 <span className="flex items-center gap-1 text-xs font-semibold text-white group-hover:translate-x-1 transition-transform">
-                  Leggi Articolo <ArrowRight className="w-4 h-4" />
+                  {t('blogPage.readArticle')} <ArrowRight className="w-4 h-4" />
                 </span>
               </div>
             </div>
@@ -202,25 +212,23 @@ export const BlogListPage: React.FC = () => {
         )}
 
         {/* Articles Grid */}
-        {filteredArticles.length > 0 ? (
+        {articlesLoading ? (
+          <div className="py-20 text-center text-sm text-neutral-500">{t('blogPage.loading')}</div>
+        ) : gridArticles.length > 0 ? (
+          <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredArticles.map((article, idx) => (
+            {gridArticles.slice(0, visibleCount).map((article, idx) => (
               <motion.article
                 key={article.id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: idx * 0.05 }}
+                transition={{ duration: 0.4, delay: (idx % PAGE_SIZE) * 0.05 }}
                 onClick={() => navigateToArticle(article.slug)}
                 className="group bg-white rounded-3xl overflow-hidden border border-neutral-200/80 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between cursor-pointer"
               >
                 <div>
                   <div className="relative aspect-[16/10] overflow-hidden bg-neutral-900">
-                    <img
-                      src={article.coverImage}
-                      alt={article.title}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
+                    <CoverImage src={article.coverImage} alt={article.title} className="group-hover:scale-105 transition-transform duration-500" />
                     <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-black/65 backdrop-blur-md text-[11px] font-medium text-white border border-white/20">
                       {article.category}
                     </span>
@@ -228,15 +236,25 @@ export const BlogListPage: React.FC = () => {
 
                   <div className="p-6 sm:p-7 space-y-3">
                     <div className="flex items-center gap-3 text-xs text-neutral-400">
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
-                        {article.readingTime}
-                      </span>
-                      <span>•</span>
-                      <span className="flex items-center gap-1">
-                        <Eye className="w-3 h-3" />
-                        {article.viewsCount} visualizzazioni
-                      </span>
+                      {article.readingTime && (
+                        <span className="flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          {article.readingTime}
+                        </span>
+                      )}
+                      {article.source === 'wp' ? (
+                        <span>
+                          {new Date(article.publishedAt).toLocaleDateString(language, { year: 'numeric', month: 'short', day: 'numeric' })}
+                        </span>
+                      ) : (
+                        <>
+                          <span>•</span>
+                          <span className="flex items-center gap-1">
+                            <Eye className="w-3 h-3" />
+                            {article.viewsCount} {t('blogPage.views')}
+                          </span>
+                        </>
+                      )}
                     </div>
 
                     <h3 className="text-xl font-medium text-neutral-900 group-hover:text-neutral-600 transition-colors line-clamp-2 leading-snug">
@@ -249,30 +267,32 @@ export const BlogListPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="px-6 pb-6 pt-2 flex items-center justify-between border-t border-neutral-100 text-xs">
-                  <div className="flex items-center gap-2">
-                    <img
-                      src={article.author.avatar}
-                      alt={article.author.name}
-                      className="w-6 h-6 rounded-full object-cover"
-                    />
-                    <span className="text-neutral-700 font-medium truncate max-w-[120px]">
-                      {article.author.name}
-                    </span>
-                  </div>
+                <div className="px-6 pb-6 pt-2 flex items-center justify-end border-t border-neutral-100 text-xs">
                   <span className="inline-flex items-center gap-1 text-neutral-900 font-semibold group-hover:translate-x-1 transition-transform">
-                    Leggi <ArrowRight className="w-3.5 h-3.5" />
+                    {t('blog.readBtn')} <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
               </motion.article>
             ))}
           </div>
+          {gridArticles.length > visibleCount && (
+            <div className="pt-12 text-center">
+              <button
+                id="blog-load-more-btn"
+                onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
+                className="px-6 py-3 rounded-full bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-semibold shadow-md transition-all cursor-pointer"
+              >
+                {t('blogPage.loadMore')} ({gridArticles.length - visibleCount})
+              </button>
+            </div>
+          )}
+          </>
         ) : (
           <div className="py-20 text-center space-y-4 bg-white rounded-3xl border border-neutral-200">
             <BookOpen className="w-12 h-12 text-neutral-300 mx-auto" />
-            <h3 className="text-xl font-medium text-neutral-900">Nessun articolo trovato</h3>
+            <h3 className="text-xl font-medium text-neutral-900">{t('blogPage.noResults')}</h3>
             <p className="text-sm text-neutral-500 max-w-md mx-auto">
-              Nessun contenuto corrisponde ai criteri di ricerca. Prova a reimpostare i filtri o genera un nuovo articolo con l'AI.
+              {t('blogPage.noResultsDesc')}
             </p>
             <button
               onClick={() => {
@@ -282,7 +302,7 @@ export const BlogListPage: React.FC = () => {
               }}
               className="px-5 py-2 rounded-full bg-neutral-900 text-white text-xs font-semibold"
             >
-              Reimposta Filtri
+              {t('blogPage.resetFilters')}
             </button>
           </div>
         )}

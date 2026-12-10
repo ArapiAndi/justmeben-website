@@ -1,8 +1,10 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { ArrowRight, ArrowDown } from 'lucide-react';
+import { ArrowDown, Play } from 'lucide-react';
 import { motion, useScroll, useTransform } from 'motion/react';
+import { isWpMode, isChatbotEnabled } from '../../config/wp';
+import { RotatingWords } from '../RotatingWords';
 
 export const HeroSection: React.FC = () => {
   const { setCurrentPage, openContactModal } = useApp();
@@ -23,27 +25,50 @@ export const HeroSection: React.FC = () => {
   const contentOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0.1]);
   const overlayOpacity = useTransform(scrollYProgress, [0, 1], [0.6, 0.8]);
 
+  // The Vimeo background player is costly: only on desktop, and only while the hero is on screen
+  const canPlayVideo = useMemo(
+    () =>
+      !isWpMode &&
+      typeof window !== 'undefined' &&
+      window.matchMedia('(min-width: 1024px)').matches &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData,
+    []
+  );
+  const [heroInView, setHeroInView] = useState(true);
+
   useEffect(() => {
+    const el = heroRef.current;
+    if (!canPlayVideo || !el) return;
+    const observer = new IntersectionObserver(([entry]) => setHeroInView(entry.isIntersecting), { threshold: 0.05 });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [canPlayVideo]);
+
+  useEffect(() => {
+    if (!canPlayVideo || !heroInView) {
+      setIsVideoActive(false);
+      return;
+    }
     // Show high quality poster image first, then transition into video playback
     const timer = setTimeout(() => {
       setIsVideoActive(true);
     }, 2800);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [canPlayVideo, heroInView]);
 
   const scrollToNext = () => {
-    const aboutElem = document.getElementById('about-section');
-    if (aboutElem) {
-      aboutElem.scrollIntoView({ behavior: 'smooth' });
-    }
+    // Next section after the hero (About in standalone, the Q&As in WordPress)
+    const next = document.getElementById('about-section') || heroRef.current?.nextElementSibling;
+    next?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
     <section
       ref={heroRef}
       id="hero-section"
-      className="relative min-h-screen flex items-center justify-between overflow-hidden pt-24 pb-16 px-4 sm:px-6 lg:px-12 bg-neutral-950 text-white"
+      className={`relative flex items-center justify-between overflow-hidden pb-14 lg:pb-16 px-4 sm:px-6 lg:px-12 bg-neutral-950 text-white ${isWpMode ? 'min-h-[100svh] pt-24 pb-28 lg:pb-16' : 'min-h-screen pt-24'}`}
     >
       {/* Background Layer with Enhanced Cinematic Depth */}
       <motion.div
@@ -65,13 +90,15 @@ export const HeroSection: React.FC = () => {
             <iframe
               ref={iframeRef}
               src="https://player.vimeo.com/video/916019702?h=eb1eb8f345&background=1&autoplay=1&loop=1&byline=0&title=0&muted=1&controls=0&autopause=0"
-              className="absolute top-1/2 left-1/2 w-[180vh] min-w-full min-h-full h-[56.25vw] -translate-x-1/2 -translate-y-1/2 object-cover pointer-events-none filter brightness-[0.60] contrast-[1.15] scale-[1.05]"
+              className="absolute top-1/2 left-1/2 w-[180vh] min-w-full min-h-full h-[56.25vw] -translate-x-1/2 -translate-y-1/2 object-cover pointer-events-none scale-[1.05]"
               frameBorder="0"
               allow="autoplay; fullscreen; picture-in-picture"
               allowFullScreen
               title="JUSTMEBEN LTD Background Asset"
             />
           )}
+          {/* Darkens the video (cheaper than a CSS filter on a playing iframe) */}
+          <div className="absolute inset-0 bg-black/45" />
         </div>
 
         {/* Enhanced Multi-layered Overlays with Dynamic Opacity */}
@@ -87,20 +114,20 @@ export const HeroSection: React.FC = () => {
 
       <motion.div
         style={{ y: contentY, opacity: contentOpacity }}
-        className="relative z-10 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-end pt-12"
+        className={`relative z-10 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 ${isWpMode ? 'items-center pt-0 lg:pt-12' : 'items-end pt-12'}`}
       >
         {/* Left Column: Enhanced Headline & CTAs */}
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-          className="lg:col-span-8 flex flex-col justify-center space-y-8"
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className={`flex flex-col justify-center space-y-8 ${isWpMode ? 'lg:col-span-10' : 'lg:col-span-8'}`}
         >
-          {/* Badge - Minimal Animation */}
+          {/* Badge - Minimal Animation (in WordPress: the original "Crowdfunding & Private Equity Consultants" line) */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.15 }}
+            transition={{ duration: 0.3, delay: 0.05 }}
             className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#2596be]/12 border border-[#2596be]/30 text-xs text-[#155e78] font-semibold tracking-wide w-fit transition-all"
           >
             <span className="w-2 h-2 rounded-full bg-[#2596be]" />
@@ -111,51 +138,90 @@ export const HeroSection: React.FC = () => {
           <motion.div className="space-y-2">
             <h1
               id="hero-headline"
-              className="text-5xl sm:text-6xl md:text-7xl lg:text-7xl font-normal tracking-tight leading-[1.05] text-white max-w-3xl"
+              className="text-[clamp(1.75rem,9vw,2.6rem)] leading-[1.1] sm:text-6xl md:text-7xl font-normal tracking-tight sm:leading-[1.05] text-white max-w-3xl text-balance"
             >
-              <motion.span
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.3 }}
-                className="block"
-              >
-                {t('hero.headline1')}
-              </motion.span>
-              <motion.span
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.4 }}
-                className="block bg-gradient-to-r from-[#2596be] to-[#a5e1f7] bg-clip-text text-transparent"
-              >
-                {t('hero.headline2')}
-              </motion.span>
+              {isWpMode ? (
+                // The original animated question: LOOKING FOR <rotating word> ?
+                <motion.span
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: 0.1 }}
+                  className="block uppercase"
+                >
+                  <RotatingWords
+                    prefix={t('faqSection.headlinePrefix')}
+                    words={(t('faqSection.headlineWords') as unknown as string[]) || []}
+                    suffix=""
+                  />
+                </motion.span>
+              ) : (
+                <>
+                  <motion.span
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: 0.1 }}
+                    className="block"
+                  >
+                    {t('hero.headline1')}
+                  </motion.span>
+                  <motion.span
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: 0.15 }}
+                    className="block bg-gradient-to-r from-[#2596be] to-[#a5e1f7] bg-clip-text text-transparent"
+                  >
+                    {t('hero.headline2')}
+                  </motion.span>
+                </>
+              )}
             </h1>
           </motion.div>
 
+          {isWpMode && (
+            <motion.div
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.2 }}
+              className="flex flex-col sm:flex-row gap-3 pt-2"
+            >
+              <button
+                id="hero-videos-btn"
+                onClick={() => setCurrentPage('intelligent-advice')}
+                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/25 text-white font-medium text-sm transition-colors cursor-pointer"
+              >
+                <Play className="w-4 h-4 text-[#63cbf0]" fill="currentColor" />
+                <span>{t('community.libraryTitle')}</span>
+              </button>
+            </motion.div>
+          )}
+
           {/* Subtitle with Smooth Reveal */}
+          {!isWpMode && (
           <motion.p
             id="hero-subtext"
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.5 }}
+            transition={{ duration: 0.4, delay: 0.2 }}
             className="text-base sm:text-lg md:text-xl text-white/90 font-light leading-relaxed max-w-2xl"
           >
             {t('hero.subheading')}
           </motion.p>
+          )}
 
         </motion.div>
 
-        {/* Right Column: Premium Stat Card */}
+        {/* Right Column: Premium Stat Card (not part of the original site) */}
+        {!isWpMode && (
         <motion.div
           initial={{ opacity: 0, scale: 0.85, y: 40 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
           className="lg:col-span-4 flex flex-col items-start lg:items-end justify-end space-y-8"
         >
           <motion.div
             whileHover={{ y: -8, boxShadow: '0 30px 60px -15px rgba(37, 150, 190, 0.4)' }}
             id="hero-stat-card"
-            className="w-full sm:w-auto min-w-[260px] p-8 rounded-3xl bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-2xl border border-[#2596be]/50 shadow-2xl shadow-[#2596be]/20 transition-all duration-400 hover:border-[#2596be]"
+            className="w-full sm:w-auto min-w-[260px] p-8 rounded-3xl bg-gradient-to-br from-neutral-900/70 to-neutral-900/50 border border-[#2596be]/50 shadow-2xl shadow-[#2596be]/20 transition-all duration-400 hover:border-[#2596be]"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.5 }}
@@ -175,20 +241,18 @@ export const HeroSection: React.FC = () => {
             </motion.p>
           </motion.div>
         </motion.div>
+        )}
       </motion.div>
 
       {/* Enhanced Scroll CTA */}
-      <motion.div
-        animate={{ y: [0, 8, 0] }}
-        transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute bottom-8 right-8 sm:right-16 z-20 hidden sm:flex items-center gap-3 px-5 py-3 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white/90 hover:text-white hover:border-[#2596be]/60 text-xs font-light tracking-wider transition-all cursor-pointer group"
+      <div
+        style={{ '--jmb-distance': '8px' } as React.CSSProperties}
+        className={`jmb-float-y absolute bottom-8 left-1/2 -translate-x-1/2 lg:left-auto lg:translate-x-0 ${isChatbotEnabled ? 'lg:right-32' : 'lg:right-16'} z-20 flex items-center gap-3 px-5 py-3 rounded-full bg-neutral-900/60 border border-white/20 text-white/90 hover:text-white hover:border-[#2596be]/60 text-xs font-light tracking-wider transition-all cursor-pointer group`}
         onClick={scrollToNext}
       >
         <span>{t('hero.scrollCTA')}</span>
-        <motion.div animate={{ y: [0, 4, 0] }} transition={{ duration: 1.5, repeat: Infinity }}>
-          <ArrowDown className="w-4 h-4 text-[#2596be]" />
-        </motion.div>
-      </motion.div>
+        <ArrowDown className="w-4 h-4 text-[#2596be]" />
+      </div>
     </section>
   );
 };

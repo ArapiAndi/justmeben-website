@@ -7,3 +7,7 @@ coverage/
 .env*
 !.env.example
 .vercel
+
+# WordPress child theme build output
+wp-theme/businesslounge-child/app/
+wp-theme/*.zip

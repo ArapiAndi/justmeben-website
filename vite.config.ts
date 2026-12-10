@@ -3,8 +3,23 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-export default defineConfig(() => {
+// `vite build --mode wp` emits the bundle the WordPress child theme loads
+// (wp-theme/businesslounge-child): relative base plus a manifest the theme reads to find
+// the hashed entry files. The entry must be loaded by its exact file name (no `?ver=`):
+// lazy chunks import it back, and a different URL would execute the app twice.
+const WP_THEME_APP_DIR = 'wp-theme/businesslounge-child/app';
+
+export default defineConfig(({mode}) => {
+  const wp = mode === 'wp';
   return {
+    base: wp ? './' : '/',
+    build: wp
+      ? {
+          outDir: WP_THEME_APP_DIR,
+          emptyOutDir: true,
+          manifest: 'manifest.json',
+        }
+      : undefined,
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {

@@ -105,14 +105,10 @@ export const StrengthsSection: React.FC = () => {
                 viewport={{ once: true, margin: '-60px' }}
                 transition={{ duration: 0.7, delay: index * 0.18, ease: [0.16, 1, 0.3, 1] }}
                 whileHover={{ y: -12, scale: 1.03, boxShadow: '0 32px 64px -16px rgba(37, 150, 190, 0.3)' }}
-                className="rounded-3xl p-9 bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-2xl border border-[#2596be]/40 shadow-2xl shadow-[#2596be]/10 flex flex-col justify-between hover:from-white/20 hover:to-white/10 hover:border-[#2596be]/70 transition-all duration-400 group relative overflow-hidden"
+                className="rounded-3xl p-9 bg-gradient-to-br from-white/15 to-white/5 border border-[#2596be]/40 shadow-2xl shadow-[#2596be]/10 flex flex-col justify-between hover:from-white/20 hover:to-white/10 hover:border-[#2596be]/70 transition-all duration-400 group relative overflow-hidden"
               >
                 {/* Animated gradient bg */}
-                <motion.div
-                  animate={{ opacity: [0, 0.1, 0] }}
-                  transition={{ duration: 6, repeat: Infinity }}
-                  className="absolute inset-0 bg-gradient-to-br from-[#2596be]/10 to-transparent pointer-events-none"
-                />
+                <div className="jmb-glow absolute inset-0 bg-gradient-to-br from-[#2596be]/10 to-transparent pointer-events-none" />
 
                 <div className="relative z-10">
                   <motion.div
@@ -158,12 +154,7 @@ export const StrengthsSection: React.FC = () => {
                       transition={{ duration: 0.4, delay: index * 0.18 + 0.3 + i * 0.08 }}
                       className="flex items-start gap-3 text-xs text-white/90 font-light group-hover:text-white transition-colors"
                     >
-                      <motion.div
-                        animate={{ scale: [1, 1.2, 1] }}
-                        transition={{ duration: 2, repeat: Infinity, delay: i * 0.3 }}
-                      >
-                        <CheckCircle2 className="w-4 h-4 text-[#a5e1f7] flex-shrink-0 mt-0.5" />
-                      </motion.div>
+                      <CheckCircle2 className="w-4 h-4 text-[#a5e1f7] flex-shrink-0 mt-0.5" />
                       <span>{hl}</span>
                     </motion.div>
                   ))}

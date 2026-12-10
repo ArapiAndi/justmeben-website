@@ -1,14 +1,16 @@
 import React from 'react';
 import { useApp } from '../context/AppContext';
 import { useLanguage } from '../context/LanguageContext';
+import { isWpMode, wpSiteUrl } from '../config/wp';
 import { ArrowRight, ArrowUp } from 'lucide-react';
+import { scrollToY } from './SmoothScroll';
 
 export const Footer: React.FC = () => {
   const { setCurrentPage, openContactModal } = useApp();
   const { t } = useLanguage();
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToY(0);
   };
 
   const handleNav = (page: string) => {
@@ -38,11 +40,75 @@ export const Footer: React.FC = () => {
                 alt="JUSTMEBEN LTD"
                 className="h-12 sm:h-14 w-auto max-h-14 object-contain"
               />
+              <div className="mt-6 flex items-center gap-4 text-xs sm:text-sm">
+                <span className="text-neutral-500 uppercase tracking-widest text-[10px] font-medium">
+                  {t('footer.followUs')}
+                </span>
+                <a
+                  href="https://www.linkedin.com/company/justmebenltd/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-neutral-300 hover:text-white transition-colors"
+                >
+                  LinkedIn
+                </a>
+                <a
+                  href="https://www.instagram.com/just_me_ben_ltd/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-neutral-300 hover:text-white transition-colors"
+                >
+                  Instagram
+                </a>
+              </div>
             </div>
           </div>
 
           {/* Middle & Right Navigation Columns */}
           <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8 text-xs sm:text-sm">
+            {isWpMode ? (
+              <>
+                {/* Primary Nav: the pages of justmebenltd.uk */}
+                <div className="space-y-3 flex flex-col">
+                  <span className="text-neutral-500 uppercase tracking-widest text-[10px] font-medium mb-1">
+                    {t('footer.primary')}
+                  </span>
+                  <button onClick={() => handleNav('home')} className="text-left text-neutral-300 hover:text-white transition-colors">
+                    {t('footer.home')}
+                  </button>
+                  <button onClick={() => handleNav('blog')} className="text-left text-neutral-300 hover:text-white transition-colors">
+                    {t('nav.news')}
+                  </button>
+                  <button id="footer-videos-link" onClick={() => handleNav('intelligent-advice')} className="text-left text-neutral-300 hover:text-white transition-colors">
+                    {t('footer.videos')}
+                  </button>
+                  <a href="https://club.justmebenltd.uk/" target="_blank" rel="noopener noreferrer" className="text-left text-neutral-300 hover:text-white transition-colors flex items-center gap-1.5">
+                    <span>{t('footer.club')}</span>
+                    <ArrowRight className="w-3 h-3 text-neutral-500" />
+                  </a>
+                </div>
+
+                {/* Legal: WordPress pages */}
+                <div className="space-y-3 flex flex-col">
+                  <span className="text-neutral-500 uppercase tracking-widest text-[10px] font-medium mb-1">
+                    {t('footer.governance')}
+                  </span>
+                  <a href="https://www.linkedin.com/company/justmebenltd/" target="_blank" rel="noreferrer" className="text-neutral-300 hover:text-white transition-colors">
+                    {t('footer.network')}
+                  </a>
+                  <a href={`${wpSiteUrl}privacy-policy/`} className="text-neutral-300 hover:text-white transition-colors">
+                    {t('footer.privacy')}
+                  </a>
+                  <a href={`${wpSiteUrl}cookie-policy-it/`} className="text-neutral-300 hover:text-white transition-colors">
+                    {t('footer.cookiePolicy')}
+                  </a>
+                  <a href={`${wpSiteUrl}termini-e-condizioni-aderenti-it/`} className="text-neutral-300 hover:text-white transition-colors">
+                    {t('footer.terms')}
+                  </a>
+                </div>
+              </>
+            ) : (
+              <>
             {/* Primary Nav */}
             <div className="space-y-3 flex flex-col">
               <span className="text-neutral-500 uppercase tracking-widest text-[10px] font-medium mb-1">
@@ -85,6 +151,13 @@ export const Footer: React.FC = () => {
                 <span>{t('footer.insights')}</span>
                 <span className="text-[9px] px-1.5 py-0.5 rounded bg-white/15 text-white/90">AI</span>
               </button>
+              <button
+                id="footer-videos-link"
+                onClick={() => handleNav('intelligent-advice')}
+                className="text-left text-neutral-300 hover:text-white transition-colors"
+              >
+                {t('footer.videos')}
+              </button>
             </div>
 
             {/* Legal & Social */}
@@ -93,7 +166,7 @@ export const Footer: React.FC = () => {
                 {t('footer.governance')}
               </span>
               <a
-                href="https://linkedin.com"
+                href="https://www.linkedin.com/company/justmebenltd/"
                 target="_blank"
                 rel="noreferrer"
                 className="text-neutral-300 hover:text-white transition-colors"
@@ -140,6 +213,8 @@ export const Footer: React.FC = () => {
                 <ArrowRight className="w-3 h-3 text-neutral-500" />
               </a>
             </div>
+              </>
+            )}
 
             {/* Contact & Location */}
             <div className="space-y-3 col-span-2 sm:col-span-1">

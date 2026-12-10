@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext';
 import { useLanguage } from '../context/LanguageContext';
 import { AlertTriangle, ArrowRight } from 'lucide-react';
 import { motion } from 'motion/react';
+import { scrollToY } from './SmoothScroll';
 
 export const RiskWarningBanner: React.FC = () => {
   const { setCurrentPage } = useApp();
@@ -31,7 +32,7 @@ export const RiskWarningBanner: React.FC = () => {
           <button
             onClick={() => {
               setCurrentPage('risk-disclaimer');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              scrollToY(0);
             }}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-600 text-white font-semibold text-xs sm:text-sm hover:bg-red-700 transition-colors cursor-pointer flex-shrink-0 whitespace-nowrap"
           >

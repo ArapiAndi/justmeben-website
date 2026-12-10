@@ -41,11 +41,6 @@
   }
 }
 
-/* Smooth scrolling experience */
-html {
-  scroll-behavior: smooth;
-}
-
 /* Prevent layout shift during parallax animations */
 section {
   contain: layout style;

@@ -1,6 +1,9 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { BlogPost, BlogCategory, ArticleStatus } from '../types';
 import { INITIAL_BLOG_POSTS, INITIAL_CATEGORIES } from '../data/initialData';
+import { isWpMode, wpConfig, WP_PAGE_PATHS, WP_CONTENT_PAGE } from '../config/wp';
+import { loadWpArticles, fetchWpArticleContent } from '../services/wpPosts';
+import { scrollToY } from '../components/SmoothScroll';
 
 interface AppContextType {
   // Navigation
@@ -12,6 +15,8 @@ interface AppContextType {
 
   // Blog State
   articles: BlogPost[];
+  articlesLoading: boolean;
+  loadArticleContent: (slug: string) => void;
   categories: BlogCategory[];
   addArticle: (article: Omit<BlogPost, 'id' | 'createdAt' | 'updatedAt' | 'viewsCount'>) => BlogPost;
   updateArticle: (id: string, updates: Partial<BlogPost>) => void;
@@ -51,14 +56,22 @@ const LOCAL_STORAGE_AUTH_KEY = 'siwa_capital_admin_auth_v1';
 const LOCAL_STORAGE_TOKEN_KEY = 'siwa_capital_admin_token_v1';
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currentPage, setCurrentPage] = useState<string>('home');
-  const [selectedArticleSlug, setSelectedArticleSlug] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState<string>(() => {
+    const page = wpConfig?.initialPage;
+    if (page && (page in WP_PAGE_PATHS || page === WP_CONTENT_PAGE || page === 'blog-detail')) return page;
+    return 'home';
+  });
+  const [selectedArticleSlug, setSelectedArticleSlug] = useState<string | null>(
+    wpConfig?.initialPage === 'blog-detail' && wpConfig.initialSlug ? wpConfig.initialSlug : null
+  );
   const [isContactModalOpen, setIsContactModalOpen] = useState<boolean>(false);
   const [editingArticleId, setEditingArticleId] = useState<string | null>(null);
   const [isAiModalOpen, setIsAiModalOpen] = useState<boolean>(false);
 
   // Initialize articles from localStorage or fallback to INITIAL_BLOG_POSTS
   const [articles, setArticles] = useState<BlogPost[]>(() => {
+    // In WordPress mode the articles come from the WP REST API (see effect below)
+    if (isWpMode) return [];
     try {
       const saved = localStorage.getItem(LOCAL_STORAGE_ARTICLES_KEY);
       if (saved) {
@@ -72,6 +85,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Initialize categories
   const [categories, setCategories] = useState<BlogCategory[]>(() => {
+    if (isWpMode) return [];
     try {
       const saved = localStorage.getItem(LOCAL_STORAGE_CATEGORIES_KEY);
       if (saved) {
@@ -101,8 +115,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   });
 
+  const [articlesLoading, setArticlesLoading] = useState<boolean>(isWpMode);
+
+  // WordPress mode: load posts and categories from the WP REST API
+  useEffect(() => {
+    if (!isWpMode) return;
+    let cancelled = false;
+    loadWpArticles(wpConfig?.initialSlug, (data) => {
+      if (cancelled) return;
+      // Keep article bodies already fetched while the full archive replaces the first batch
+      setArticles((prev) => {
+        const bodies = new Map(prev.filter((a) => a.contentHtml !== undefined).map((a) => [a.id, a.contentHtml]));
+        return data.articles.map((a) => (bodies.has(a.id) ? { ...a, contentHtml: bodies.get(a.id) } : a));
+      });
+      setCategories(data.categories);
+      setArticlesLoading(false);
+    })
+      .catch((e) => console.error('Error loading articles from WordPress', e))
+      .finally(() => {
+        if (!cancelled) setArticlesLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Sync to localStorage
   useEffect(() => {
+    if (isWpMode) return;
     try {
       localStorage.setItem(LOCAL_STORAGE_ARTICLES_KEY, JSON.stringify(articles));
     } catch (e) {
@@ -111,6 +151,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [articles]);
 
   useEffect(() => {
+    if (isWpMode) return;
     try {
       localStorage.setItem(LOCAL_STORAGE_CATEGORIES_KEY, JSON.stringify(categories));
     } catch (e) {
@@ -142,7 +183,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const navigateToArticle = (slug: string) => {
     setSelectedArticleSlug(slug);
     setCurrentPage('blog-detail');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToY(0);
   };
 
   const addArticle = (data: Omit<BlogPost, 'id' | 'createdAt' | 'updatedAt' | 'viewsCount'>): BlogPost => {
@@ -199,7 +240,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return articles.find((a) => a.slug === slug);
   };
 
+  // WordPress mode: the list request skips post bodies, fetch one on demand
+  const loadArticleContent = (slug: string) => {
+    const target = articles.find((a) => a.slug === slug);
+    if (!target || target.source !== 'wp' || !target.wpId || target.contentHtml !== undefined) return;
+    fetchWpArticleContent(target.wpId)
+      .then((html) => {
+        setArticles((prev) => prev.map((a) => (a.id === target.id ? { ...a, contentHtml: html } : a)));
+      })
+      .catch((e) => {
+        console.error('Error loading article content from WordPress', e);
+        setArticles((prev) => prev.map((a) => (a.id === target.id ? { ...a, contentHtml: '' } : a)));
+      });
+  };
+
   const incrementViews = (slug: string) => {
+    if (isWpMode) return;
     setArticles((prev) =>
       prev.map((a) => (a.slug === slug ? { ...a, viewsCount: (a.viewsCount || 0) + 1 } : a))
     );
@@ -279,6 +335,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setSelectedArticleSlug,
         navigateToArticle,
         articles,
+        articlesLoading,
+        loadArticleContent,
         categories,
         addArticle,
         updateArticle,

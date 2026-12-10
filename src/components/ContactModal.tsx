@@ -1,262 +1,308 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { useLanguage } from '../context/LanguageContext';
-import { X, Send, CheckCircle2, Building, Mail, MapPin, Sparkles } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { X, Send, CheckCircle2, MapPin, ShieldCheck, AlertCircle } from 'lucide-react';
+import { motion } from 'motion/react';
 import confetti from 'canvas-confetti';
+import { isWpMode, wpRestUrl } from '../config/wp';
+
+type Status = 'idle' | 'sending' | 'success' | 'error';
+
+const EMPTY_FORM = { name: '', email: '', phone: '', message: '', website: '' };
+
+const inputClass =
+  'w-full px-4 py-3 rounded-xl bg-neutral-50 border border-neutral-200 text-neutral-900 text-base sm:text-sm placeholder:text-neutral-400 focus:outline-none focus:border-[#2596be] focus:ring-2 focus:ring-[#2596be]/20 focus:bg-white transition-colors';
+const labelClass = 'block text-xs font-semibold text-neutral-700 mb-1.5';
 
 export const ContactModal: React.FC = () => {
   const { isContactModalOpen, closeContactModal } = useApp();
-  const { t } = useLanguage();
-  const [submitted, setSubmitted] = useState(false);
+  const { t, language } = useLanguage();
+  const [status, setStatus] = useState<Status>('idle');
   const [gdprConsent, setGdprConsent] = useState(false);
+  const [showConsentHint, setShowConsentHint] = useState(false);
+  const [formData, setFormData] = useState(EMPTY_FORM);
+  const nameInputRef = useRef<HTMLInputElement>(null);
 
-  const roleOptions = t('contactForm.roleOptions');
-  const dealSizeOptions = t('contactForm.dealSizeOptions');
-
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    role: typeof roleOptions === 'object' && Array.isArray(roleOptions) ? roleOptions[0] : 'Property Developer / Real Estate Sponsor',
-    companyName: '',
-    ebitdaRange: typeof dealSizeOptions === 'object' && Array.isArray(dealSizeOptions) ? dealSizeOptions[0] : '£1M - £5M (Senior / Mezzanine Gap)',
-    sector: '',
-    message: '',
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!gdprConsent) {
-      alert('Please agree to our Privacy Policy and GDPR terms to proceed.');
-      return;
+  const handleClose = () => {
+    if (status === 'success') {
+      setFormData(EMPTY_FORM);
+      setGdprConsent(false);
     }
-    setSubmitted(true);
-    try {
-      confetti({
-        particleCount: 70,
-        spread: 60,
-        origin: { y: 0.6 },
-      });
-    } catch {}
-    setTimeout(() => {
-      // Keep open with success screen, user can close
-    }, 500);
+    if (status !== 'sending') setStatus('idle');
+    setShowConsentHint(false);
+    closeContactModal();
   };
 
-  const handleReset = () => {
-    setSubmitted(false);
-    setGdprConsent(false);
-    setFormData({
-      name: '',
-      email: '',
-      phone: '',
-      role: typeof roleOptions === 'object' && Array.isArray(roleOptions) ? roleOptions[0] : 'Property Developer / Real Estate Sponsor',
-      companyName: '',
-      ebitdaRange: typeof dealSizeOptions === 'object' && Array.isArray(dealSizeOptions) ? dealSizeOptions[0] : '£1M - £5M (Senior / Mezzanine Gap)',
-      sector: '',
-      message: '',
-    });
-    closeContactModal();
+  // Escape closes the dialog; the page behind does not scroll while it is open
+  useEffect(() => {
+    if (!isContactModalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleClose();
+    };
+    document.addEventListener('keydown', onKey);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    nameInputRef.current?.focus();
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isContactModalOpen, status]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!gdprConsent) {
+      setShowConsentHint(true);
+      return;
+    }
+    setStatus('sending');
+    try {
+      if (isWpMode) {
+        // The WordPress child theme emails the inquiry (endpoint in functions.php)
+        const res = await fetch(wpRestUrl('jmb/v1/contact'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: formData.name,
+            email: formData.email,
+            phone: formData.phone,
+            message: formData.message,
+            consent: true,
+            language,
+            page: window.location.href,
+            website: formData.website,
+          }),
+        });
+        if (!res.ok) throw new Error(`Contact request failed: ${res.status}`);
+      }
+      setStatus('success');
+      try {
+        confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+      } catch {
+        // decorative only
+      }
+    } catch (err) {
+      console.error('Error sending the contact form', err);
+      setStatus('error');
+    }
   };
 
   if (!isContactModalOpen) return null;
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-        {/* Backdrop */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={closeContactModal}
-          className="fixed inset-0 bg-black/75 backdrop-blur-md"
-        />
+    <div
+      id="contact-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="contact-modal-title"
+      data-lenis-prevent
+      className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center sm:p-6"
+    >
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        onClick={handleClose}
+        className="absolute inset-0 bg-black/70"
+      />
 
-        {/* Modal Window */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative w-full max-w-2xl bg-neutral-950 text-white rounded-3xl p-6 sm:p-10 border border-neutral-800 shadow-2xl z-10 my-8 overflow-hidden"
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25 }}
+        className="relative w-full max-w-5xl max-h-[94vh] sm:max-h-[90vh] bg-white text-neutral-900 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-y-auto overscroll-contain lg:overflow-hidden grid grid-cols-1 lg:grid-cols-5"
+      >
+        <button
+          id="contact-modal-close"
+          onClick={handleClose}
+          aria-label={t('contactForm.closeBtn')}
+          className="fixed sm:absolute top-[calc(6vh+0.75rem)] sm:top-4 right-4 rtl:right-auto rtl:left-4 z-20 w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-white/90 sm:bg-neutral-900/10 shadow sm:shadow-none hover:bg-neutral-900/20 text-neutral-700 flex items-center justify-center transition-colors cursor-pointer"
         >
-          {/* Close button */}
-          <button
-            onClick={closeContactModal}
-            className="absolute top-6 right-6 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <X className="w-4 h-4" />
+        </button>
 
-          {!submitted ? (
-            <div className="space-y-6">
-              <div>
-                <div className="flex items-center gap-2.5 mb-2">
-                  <img
-                    src="https://club.justmebenltd.uk/images/logo.png"
-                    alt="JUSTMEBEN LTD"
-                    className="h-7 w-auto object-contain"
-                    onError={(e) => {
-                      (e.currentTarget as HTMLElement).style.display = 'none';
-                    }}
-                  />
-                  <span className="text-xs uppercase tracking-widest text-[#2596be] font-semibold">
-                    {t('contactForm.eyebrow')}
-                  </span>
-                </div>
-                <h3 className="text-2xl sm:text-3xl font-normal text-white mt-1">
-                  {t('contactForm.formTitle')}
-                </h3>
-                <p className="text-xs sm:text-sm text-neutral-400 font-light mt-1.5">
-                  {t('contactForm.formDesc')}
-                </p>
-              </div>
-
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-medium text-neutral-300 mb-1">
-                      {t('contactForm.formNameLabel')}
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      placeholder="e.g. Marco Brioschi"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-800 text-white text-sm focus:outline-none focus:border-[#2596be] focus:ring-1 focus:ring-[#2596be] transition-colors"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-neutral-300 mb-1">
-                      {t('contactForm.formEmailLabel')}
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      placeholder="name@company.com"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-800 text-white text-sm focus:outline-none focus:border-[#2596be] focus:ring-1 focus:ring-[#2596be] transition-colors"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-medium text-neutral-300 mb-1">
-                      {t('contactForm.formRoleLabel')}
-                    </label>
-                    <select
-                      value={formData.role}
-                      onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-800 text-white text-sm focus:outline-none focus:border-[#2596be] focus:ring-1 focus:ring-[#2596be]"
-                    >
-                      {Array.isArray(roleOptions) && roleOptions.map((option, idx) => (
-                        <option key={idx}>{option}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-neutral-300 mb-1">
-                      {t('contactForm.formDealSizeLabel')}
-                    </label>
-                    <select
-                      value={formData.ebitdaRange}
-                      onChange={(e) => setFormData({ ...formData, ebitdaRange: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-800 text-white text-sm focus:outline-none focus:border-[#2596be] focus:ring-1 focus:ring-[#2596be]"
-                    >
-                      {Array.isArray(dealSizeOptions) && dealSizeOptions.map((option, idx) => (
-                        <option key={idx}>{option}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-neutral-300 mb-1">
-                    {t('contactForm.formSectorLabel')}
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.sector}
-                    onChange={(e) => setFormData({ ...formData, sector: e.target.value })}
-                    placeholder="e.g. Residential Build-to-Sell, Commercial Logistics, Fintech, Proptech..."
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-800 text-white text-sm focus:outline-none focus:border-[#2596be] focus:ring-1 focus:ring-[#2596be]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-neutral-300 mb-1">
-                    {t('contactForm.formMessageLabel')}
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    placeholder="Provide a concise summary of the asset, current GDV/LTV, capital stack requirements, or advisory objectives..."
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-800 text-white text-sm focus:outline-none focus:border-[#2596be] focus:ring-1 focus:ring-[#2596be] resize-none"
-                  />
-                </div>
-
-                <div className="pt-4 border-t border-neutral-700 space-y-4">
-                  <label className="flex items-start gap-3 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={gdprConsent}
-                      onChange={(e) => setGdprConsent(e.target.checked)}
-                      className="mt-1 w-4 h-4 accent-[#2596be] cursor-pointer"
-                      required
-                    />
-                    <span className="text-xs text-neutral-300">
-                      {t('contactForm.gdprConsent')}
-                    </span>
-                  </label>
-
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 text-xs text-neutral-400">
-                      <MapPin className="w-3.5 h-3.5 text-[#2596be] shrink-0" />
-                      <span>590 Kingston Road, SW20 8DN, London • info@justmebenltd.uk</span>
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={!gdprConsent}
-                      className="flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#2596be] text-white font-semibold text-sm hover:bg-[#1d7b9c] transition-all shadow-lg hover:shadow-[#2596be]/30 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      <span>{t('contactForm.submitBtn')}</span>
-                      <Send className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              </form>
+        {/* Brand panel: on phones only the heading and the first paragraph, so the form stays close */}
+        <div className="lg:col-span-2 lg:max-h-[90vh] lg:overflow-y-auto bg-gradient-to-b from-[#0c1e27] to-[#10303e] text-white px-6 py-6 sm:px-8 lg:py-8 flex flex-col justify-between gap-5">
+          <div>
+            <img
+              src="https://club.justmebenltd.uk/images/logo.png"
+              alt="JUSTMEBEN LTD"
+              className="h-9 w-auto object-contain mb-4"
+              onError={(e) => {
+                (e.currentTarget as HTMLElement).style.display = 'none';
+              }}
+            />
+            <span className="block text-[11px] uppercase tracking-widest text-[#63cbf0] font-semibold mb-2">
+              {t('contactForm.eyebrow')}
+            </span>
+            <h3 id="contact-modal-title" className="text-xl sm:text-2xl lg:text-[22px] font-normal tracking-tight leading-snug">
+              {t('contactForm.formTitle')}
+            </h3>
+            <div className="mt-3 space-y-2.5 text-sm lg:text-[13px] text-white/75 font-light leading-relaxed">
+              <p>{t('contactForm.formDesc')}</p>
+              <p className="hidden sm:block">{t('contactForm.formDesc2')}</p>
+              <p className="hidden sm:block">{t('contactForm.formDesc3')}</p>
             </div>
-          ) : (
-            <div className="py-10 text-center space-y-5">
-              <div className="w-16 h-16 rounded-full bg-[#2596be]/20 text-[#2596be] flex items-center justify-center mx-auto">
+          </div>
+
+          <div className="hidden sm:block space-y-2.5 text-xs text-white/80">
+            <p className="text-[#63cbf0] font-semibold tracking-wide">{t('contactForm.formValues')}</p>
+            <div className="flex items-start gap-2.5">
+              <ShieldCheck className="w-4 h-4 text-[#2596be] shrink-0 mt-px" />
+              <span className="leading-relaxed">{t('contactForm.confidential')}</span>
+            </div>
+            <div className="pt-2.5 mt-2.5 border-t border-white/15 flex items-start gap-2.5">
+              <MapPin className="w-4 h-4 text-[#2596be] shrink-0 mt-0.5" />
+              <span dir="ltr" className="leading-relaxed">
+                <span className="font-semibold text-white">JUSTMEBEN LTD</span>
+                <br />
+                590 Kingston Road, SW20 8DN, London, United Kingdom
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Form / confirmation */}
+        <div className="lg:col-span-3 lg:max-h-[90vh] overflow-y-auto px-6 py-6 sm:px-8 sm:py-8">
+          {status === 'success' ? (
+            <div id="contact-modal-success" className="h-full min-h-[320px] flex flex-col items-center justify-center text-center space-y-5">
+              <div className="w-16 h-16 rounded-full bg-[#2596be]/15 text-[#2596be] flex items-center justify-center">
                 <CheckCircle2 className="w-9 h-9" />
               </div>
-              <h3 className="text-2xl sm:text-3xl font-normal text-white">
-                {t('contactForm.successTitle')}
-              </h3>
-              <p className="text-sm text-neutral-300 max-w-md mx-auto font-light leading-relaxed">
-                {t('contactForm.successMessage', { name: formData.name, sector: formData.sector, email: formData.email })}
+              <h3 className="text-2xl font-normal tracking-tight text-neutral-900">{t('contactForm.successTitle')}</h3>
+              <p className="text-sm text-neutral-600 max-w-sm font-light leading-relaxed">
+                {t('contactForm.successMessage')
+                  .replace('{name}', formData.name.trim())
+                  .replace('{email}', formData.email.trim())}
               </p>
-              <div className="pt-4">
-                <button
-                  onClick={handleReset}
-                  className="px-6 py-2.5 rounded-full bg-[#2596be] text-white text-sm font-semibold hover:bg-[#1d7b9c] transition-colors"
-                >
-                  {t('contactForm.closeBtn')}
-                </button>
-              </div>
+              <button
+                onClick={handleClose}
+                className="px-6 py-2.5 rounded-full bg-[#2596be] text-white text-sm font-semibold hover:bg-[#1d7b9c] transition-colors cursor-pointer"
+              >
+                {t('contactForm.closeBtn')}
+              </button>
             </div>
+          ) : (
+            <form id="contact-modal-form" onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="contact-name" className={labelClass}>
+                    {t('contactForm.formNameLabel')} <span className="text-[#2596be]">*</span>
+                  </label>
+                  <input
+                    ref={nameInputRef}
+                    id="contact-name"
+                    type="text"
+                    required
+                    autoComplete="name"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    placeholder={t('contactForm.formNamePlaceholder')}
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="contact-email" className={labelClass}>
+                    {t('contactForm.formEmailLabel')} <span className="text-[#2596be]">*</span>
+                  </label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    placeholder={t('contactForm.formEmailPlaceholder')}
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="contact-phone" className={labelClass}>
+                  {t('contactForm.formPhoneLabel')} <span className="text-[#2596be]">*</span>
+                </label>
+                <input
+                  id="contact-phone"
+                  type="tel"
+                  required
+                  autoComplete="tel"
+                  inputMode="tel"
+                  pattern="[0-9+\(\)\s.\-]{6,25}"
+                  maxLength={25}
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  placeholder={t('contactForm.formPhonePlaceholder')}
+                  className={inputClass}
+                  dir="ltr"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="contact-message" className={labelClass}>
+                  {t('contactForm.formMessageLabel')} <span className="text-[#2596be]">*</span>
+                </label>
+                <textarea
+                  id="contact-message"
+                  rows={4}
+                  required
+                  maxLength={5000}
+                  value={formData.message}
+                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  placeholder={t('contactForm.formMessagePlaceholder')}
+                  className={`${inputClass} resize-none`}
+                />
+              </div>
+
+              {/* Honeypot: hidden from people, filled in by bots */}
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                value={formData.website}
+                onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+                className="hidden"
+              />
+
+              <label className="flex items-start gap-3 cursor-pointer pt-1">
+                <input
+                  id="contact-consent"
+                  type="checkbox"
+                  checked={gdprConsent}
+                  onChange={(e) => {
+                    setGdprConsent(e.target.checked);
+                    setShowConsentHint(false);
+                  }}
+                  className="mt-0.5 w-4 h-4 accent-[#2596be] cursor-pointer shrink-0"
+                />
+                <span className="text-[11px] text-neutral-500 leading-relaxed">{t('contactForm.gdprConsent')}</span>
+              </label>
+
+              {(showConsentHint || status === 'error') && (
+                <div
+                  id="contact-modal-alert"
+                  role="alert"
+                  className="flex items-start gap-2 px-3.5 py-2.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-px" />
+                  <span>{status === 'error' ? t('contactForm.errorMessage') : t('contactForm.consentRequired')}</span>
+                </div>
+              )}
+
+              <button
+                id="contact-modal-submit"
+                type="submit"
+                disabled={status === 'sending'}
+                className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#2596be] text-white font-semibold text-sm hover:bg-[#1d7b9c] transition-colors shadow-lg shadow-[#2596be]/20 disabled:opacity-60 disabled:cursor-wait cursor-pointer"
+              >
+                <span>{status === 'sending' ? t('contactForm.sending') : t('contactForm.submitBtn')}</span>
+                <Send className="w-4 h-4 rtl:-scale-x-100" />
+              </button>
+            </form>
           )}
-        </motion.div>
-      </div>
-    </AnimatePresence>
+        </div>
+      </motion.div>
+    </div>
   );
 };

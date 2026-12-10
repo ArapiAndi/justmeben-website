@@ -34,6 +34,11 @@ export interface BlogPost {
   internalLinkSuggestions?: InternalLinkSuggestion[];
   viewsCount: number;
   featured?: boolean;
+  // Set when the article comes from the WordPress REST API
+  source?: 'wp';
+  wpId?: number;
+  link?: string;
+  contentHtml?: string;
 }
 
 export interface BlogCategory {

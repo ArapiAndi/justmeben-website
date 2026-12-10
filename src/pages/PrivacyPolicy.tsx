@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useLanguage } from '../hooks/useLanguage';
+import { scrollToY } from '../components/SmoothScroll';
 
 export const PrivacyPolicy: React.FC = () => {
   const { openContactModal } = useApp();
@@ -225,7 +226,7 @@ export const PrivacyPolicy: React.FC = () => {
             <motion.button
               whileHover={{ scale: 1.03 }}
               onClick={() => {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                scrollToY(0);
               }}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2596be] text-white font-semibold hover:bg-[#1d7b9c] transition-all cursor-pointer"
             >

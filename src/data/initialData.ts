@@ -1,4 +1,7 @@
 import { BlogPost, BlogCategory, PortfolioItem, InvestmentCriterion, TeamMember } from '../types';
+import clubDealWhatIsCover from '../assets/blog/club-deal-what-is.jpeg';
+import clubDealRolesCover from '../assets/blog/club-deal-roles.jpeg';
+import clubDealTechnologyCover from '../assets/blog/club-deal-technology.jpeg';
 
 export const INITIAL_CATEGORIES: BlogCategory[] = [
   {
@@ -179,7 +182,7 @@ Ogni investimento o raccolta di capitale deve superare un processo di screening 
 2. **Stress Testing Finanziario**: Simulazione di scenari avversi (incremento tassi d'interesse +200bps, ritardo vendite +6 mesi, extracosti di costruzione +15%).
 3. **Analisi del Mercato Locale**: Valutazione dei prezzi di vendita al mq effettivi (comparabili registrati) e tempo medio di assorbimento (absorption rate).
 4. **Audit della Controparte**: Solidità finanziaria del general contractor e copertura assicurativa decennale postuma.`,
-    coverImage: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1400&q=80',
+    coverImage: clubDealRolesCover,
     category: 'Real Estate & Sviluppo',
     tags: ['Underwriting', 'Due Diligence', 'Risk Management', 'Real Estate'],
     author: {
@@ -211,7 +214,7 @@ Sempre più family office e investitori professionali preferiscono partecipare a
 - **Discrezione e Controllo Totale**: Possibilità di approvare singolarmente ciascun asset o azienda partecipata.
 - **Struttura di Gestione Trasparente**: Definizione chiara della governance e della ripartizione delle responsabilità di gestione.
 - **Allineamento di Interessi**: Sponsor e advisor partecipano attivamente al progetto al fianco dei consulenti.`,
-    coverImage: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1400&q=80',
+    coverImage: clubDealWhatIsCover,
     category: 'Private Equity & Venture',
     tags: ['Private Equity', 'Club Deal', 'Family Office', 'Co-Investimenti'],
     author: {
@@ -387,7 +390,7 @@ Nel nostro operato abbiamo strutturato oltre 15 campagne di equity crowdfunding,
 Il crowdfunding equity non è una lotteria, ma una **disciplina finanziaria e operativa** che premia la preparazione, la trasparenza e l'esecuzione rigida.
 
 I tre KPI fondamentali – ROIC, CRR e Margine EBITDA – sono le bussole che guidano ogni decisione di strutturazione. Spendere 10-12 settimane in fase preparatoria non è un costo, bensì un investimento che riduce il rischio di fallimento dal 50% al 12%.`,
-    coverImage: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1400&q=80',
+    coverImage: clubDealTechnologyCover,
     category: 'Crowdfunding Advisory',
     tags: ['Equity Crowdfunding', 'Capital Raising', 'KPI', 'Investor Relations', 'ECSPR'],
     author: {

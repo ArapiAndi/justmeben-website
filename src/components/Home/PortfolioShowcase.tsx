@@ -3,6 +3,7 @@ import { useApp } from '../../context/AppContext';
 import { PORTFOLIO_ITEMS } from '../../data/initialData';
 import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'motion/react';
+import { scrollToY } from '../SmoothScroll';
 
 export const PortfolioShowcase: React.FC = () => {
   const { setCurrentPage } = useApp();
@@ -66,7 +67,7 @@ export const PortfolioShowcase: React.FC = () => {
               id="explore-cases-btn"
               onClick={() => {
                 setCurrentPage('portfolio');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                scrollToY(0);
               }}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2596be] text-white text-xs sm:text-sm font-medium hover:bg-[#1d7b9c] transition-all cursor-pointer shadow-md hover:shadow-lg hover:shadow-[#2596be]/25"
             >
