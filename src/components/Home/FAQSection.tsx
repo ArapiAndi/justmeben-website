@@ -18,6 +18,7 @@ import { useApp } from '../../context/AppContext';
 import { isWpMode } from '../../config/wp';
 import { RotatingWords } from '../RotatingWords';
 import { useLanguage } from '../../context/LanguageContext';
+import { EASE, DURATION, RISE_Y } from '../../lib/motion';
 
 interface FAQItem {
   id: string;
@@ -103,9 +104,9 @@ export const FAQSection: React.FC = () => {
         <div className={`text-center max-w-3xl mx-auto ${isWpMode ? 'mb-0' : 'mb-16'}`}>
           {!isWpMode && (
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: RISE_Y }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: true, margin: '-60px' }}
             className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#2596be]/10 border border-[#2596be]/25 text-[#155e78] text-xs font-semibold uppercase tracking-wider mb-4"
           >
             <HelpCircle className="w-3.5 h-3.5 text-[#2596be]" />
@@ -115,10 +116,10 @@ export const FAQSection: React.FC = () => {
           )}
           {!isWpMode && (
           <motion.h2
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: RISE_Y }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: DURATION, ease: EASE }}
             id="faq-heading"
             className={`font-normal tracking-tight text-neutral-900 leading-[1.18] mb-6 text-balance ${isWpMode ? 'text-2xl sm:text-3xl md:text-4xl' : 'text-3xl sm:text-4xl md:text-5xl'}`}
           >
@@ -128,10 +129,10 @@ export const FAQSection: React.FC = () => {
 
           {!isWpMode && (
           <motion.p
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: RISE_Y }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.1 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: DURATION, delay: 0.1, ease: EASE }}
             className="text-base sm:text-lg text-neutral-600 font-light leading-relaxed"
           >
             {t('faqSection.description')}
@@ -201,10 +202,10 @@ export const FAQSection: React.FC = () => {
                 <motion.div
                   key={faq.id}
                   id={`faq-item-${faq.id}`}
-                  initial={{ opacity: 0, y: 15 }}
+                  initial={{ opacity: 0, y: RISE_Y }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.35, delay: index * 0.05 }}
+                  viewport={{ once: true, margin: '-60px' }}
+                  transition={{ duration: DURATION, delay: index * 0.05, ease: EASE }}
                   className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
                     isExpanded
                       ? 'bg-[#FAF9F6] border-[#2596be]/40 shadow-md shadow-[#2596be]/5'
@@ -355,10 +356,10 @@ export const FAQSection: React.FC = () => {
 
         {isWpMode ? null : (
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: RISE_Y }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.2 }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: DURATION, delay: 0.2, ease: EASE }}
           id="faq-cta-box"
           className="mt-16 rounded-3xl p-8 sm:p-10 bg-gradient-to-br from-[#10303e] to-[#0c1e27] text-white shadow-xl border border-[#2596be]/25 flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden"
         >

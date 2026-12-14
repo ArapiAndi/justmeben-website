@@ -6,6 +6,7 @@ import { ArrowRight, TrendingUp, Award, Building } from 'lucide-react';
 import { useParallax } from '../../hooks/useParallax';
 import { isWpMode } from '../../config/wp';
 import { scrollToY } from '../SmoothScroll';
+import { EASE, DURATION, RISE_Y } from '../../lib/motion';
 
 export const AboutSection: React.FC = () => {
   const { setCurrentPage } = useApp();
@@ -54,10 +55,10 @@ export const AboutSection: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           {/* Left Column: Boardroom Image with Floating Frosted Fund Card & Scroll Parallax */}
           <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, y: RISE_Y }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: DURATION, ease: EASE }}
             className="lg:col-span-6 relative"
           >
             <motion.div
@@ -99,10 +100,10 @@ export const AboutSection: React.FC = () => {
 
           {/* Right Column: Narrative & Philosophy */}
           <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.85, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, y: RISE_Y }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: DURATION, delay: 0.15, ease: EASE }}
             className="lg:col-span-6 space-y-6 flex flex-col justify-center"
           >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#2596be]/8 border border-[#2596be]/20 text-[#155e78] text-xs font-semibold tracking-wide w-fit">
@@ -150,16 +151,16 @@ export const AboutSection: React.FC = () => {
             return (
               <motion.div
                 key={stat.label}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: RISE_Y }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.5, delay: 0.15 * idx }}
+                transition={{ duration: DURATION, delay: 0.15 * idx, ease: EASE }}
                 className="p-8 rounded-2xl bg-white border border-neutral-200/60 shadow-sm hover:shadow-md hover:border-neutral-300 transition-all duration-300 group"
               >
                 <motion.div
                   initial={{ scale: 0 }}
                   whileInView={{ scale: 1 }}
-                  transition={{ duration: 0.5, delay: 0.25 + 0.2 * idx }}
+                  transition={{ duration: DURATION, delay: 0.25 + 0.2 * idx, ease: EASE }}
                   className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#2596be]/20 to-[#2596be]/10 text-[#2596be] flex items-center justify-center mb-4 group-hover:shadow-lg group-hover:shadow-[#2596be]/20 transition-all"
                 >
                   <Icon className="w-6 h-6" />
@@ -167,7 +168,7 @@ export const AboutSection: React.FC = () => {
                 <motion.div
                   initial={{ opacity: 0 }}
                   whileInView={{ opacity: 1 }}
-                  transition={{ duration: 0.6, delay: 0.3 + 0.2 * idx }}
+                  transition={{ duration: DURATION, delay: 0.3 + 0.2 * idx, ease: EASE }}
                   className="text-5xl sm:text-6xl font-light text-neutral-900 tracking-tight"
                 >
                   {stat.value}

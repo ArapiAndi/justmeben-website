@@ -5,6 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useApp } from '../../context/AppContext';
 import { isWpMode, wpSiteUrl } from '../../config/wp';
 import { FEATURED_VIDEO, WpVideo } from '../../services/wpVideos';
+import { EASE, DURATION, RISE_Y } from '../../lib/motion';
 
 // "Global Professionals Network" block of the original home page with its single video;
 // the rest of the library lives on the Intelligent Advice page (nothing else is loaded here).
@@ -25,10 +26,10 @@ export const CommunityVideoSection: React.FC = () => {
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: RISE_Y }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.6 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: DURATION, ease: EASE }}
             className="lg:col-span-5 space-y-6"
           >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#2596be]/15 border border-[#2596be]/30 text-[#a5e1f7] text-xs font-semibold uppercase tracking-wider">
@@ -59,10 +60,10 @@ export const CommunityVideoSection: React.FC = () => {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: RISE_Y }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.6, delay: 0.1 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: DURATION, delay: 0.1, ease: EASE }}
             className="lg:col-span-7"
           >
             <div

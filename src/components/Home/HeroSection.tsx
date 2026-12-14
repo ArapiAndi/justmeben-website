@@ -5,6 +5,7 @@ import { ArrowDown, Play } from 'lucide-react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { isWpMode, isChatbotEnabled } from '../../config/wp';
 import { RotatingWords } from '../RotatingWords';
+import { EASE, DURATION, RISE_Y, CARD_HOVER } from '../../lib/motion';
 
 export const HeroSection: React.FC = () => {
   const { setCurrentPage, openContactModal } = useApp();
@@ -118,16 +119,16 @@ export const HeroSection: React.FC = () => {
       >
         {/* Left Column: Enhanced Headline & CTAs */}
         <motion.div
-          initial={{ opacity: 0, y: 50 }}
+          initial={{ opacity: 0, y: RISE_Y }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: DURATION, ease: EASE }}
           className={`flex flex-col justify-center space-y-8 ${isWpMode ? 'lg:col-span-10' : 'lg:col-span-8'}`}
         >
           {/* Badge - Minimal Animation (in WordPress: the original "Crowdfunding & Private Equity Consultants" line) */}
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: RISE_Y }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: 0.05 }}
+            transition={{ duration: DURATION, delay: 0.05, ease: EASE }}
             className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#2596be]/12 border border-[#2596be]/30 text-xs text-[#155e78] font-semibold tracking-wide w-fit transition-all"
           >
             <span className="w-2 h-2 rounded-full bg-[#2596be]" />
@@ -143,9 +144,9 @@ export const HeroSection: React.FC = () => {
               {isWpMode ? (
                 // The original animated question: LOOKING FOR <rotating word> ?
                 <motion.span
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: RISE_Y }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4, delay: 0.1 }}
+                  transition={{ duration: DURATION, delay: 0.1, ease: EASE }}
                   className="block uppercase"
                 >
                   <RotatingWords
@@ -157,17 +158,17 @@ export const HeroSection: React.FC = () => {
               ) : (
                 <>
                   <motion.span
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: RISE_Y }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: 0.1 }}
+                    transition={{ duration: DURATION, delay: 0.1, ease: EASE }}
                     className="block"
                   >
                     {t('hero.headline1')}
                   </motion.span>
                   <motion.span
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: RISE_Y }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: 0.15 }}
+                    transition={{ duration: DURATION, delay: 0.15, ease: EASE }}
                     className="block bg-gradient-to-r from-[#2596be] to-[#a5e1f7] bg-clip-text text-transparent"
                   >
                     {t('hero.headline2')}
@@ -179,9 +180,9 @@ export const HeroSection: React.FC = () => {
 
           {isWpMode && (
             <motion.div
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: RISE_Y }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.2 }}
+              transition={{ duration: DURATION, delay: 0.2, ease: EASE }}
               className="flex flex-col sm:flex-row gap-3 pt-2"
             >
               <button
@@ -199,9 +200,9 @@ export const HeroSection: React.FC = () => {
           {!isWpMode && (
           <motion.p
             id="hero-subtext"
-            initial={{ opacity: 0, y: 15 }}
+            initial={{ opacity: 0, y: RISE_Y }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.2 }}
+            transition={{ duration: DURATION, delay: 0.2, ease: EASE }}
             className="text-base sm:text-lg md:text-xl text-white/90 font-light leading-relaxed max-w-2xl"
           >
             {t('hero.subheading')}
@@ -213,20 +214,20 @@ export const HeroSection: React.FC = () => {
         {/* Right Column: Premium Stat Card (not part of the original site) */}
         {!isWpMode && (
         <motion.div
-          initial={{ opacity: 0, scale: 0.85, y: 40 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          initial={{ opacity: 0, y: RISE_Y }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: DURATION, delay: 0.2, ease: EASE }}
           className="lg:col-span-4 flex flex-col items-start lg:items-end justify-end space-y-8"
         >
           <motion.div
-            whileHover={{ y: -8, boxShadow: '0 30px 60px -15px rgba(37, 150, 190, 0.4)' }}
+            whileHover={CARD_HOVER}
             id="hero-stat-card"
             className="w-full sm:w-auto min-w-[260px] p-8 rounded-3xl bg-gradient-to-br from-neutral-900/70 to-neutral-900/50 border border-[#2596be]/50 shadow-2xl shadow-[#2596be]/20 transition-all duration-400 hover:border-[#2596be]"
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.5 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6, delay: 0.7 }}
+              initial={{ opacity: 0, y: RISE_Y }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: DURATION, delay: 0.7, ease: EASE }}
               className="text-5xl font-normal text-[#a5e1f7] tracking-tight"
             >
               £120M+
@@ -234,7 +235,7 @@ export const HeroSection: React.FC = () => {
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.8 }}
+              transition={{ duration: DURATION, delay: 0.8, ease: EASE }}
               className="text-sm text-white/80 font-light mt-2 tracking-wide"
             >
               Transactions & Advisory Structured

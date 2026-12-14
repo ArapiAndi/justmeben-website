@@ -6,6 +6,7 @@ import { motion } from 'motion/react';
 import { ArrowRight, Clock, Eye, Sparkles, BookOpen } from 'lucide-react';
 import { CoverImage } from '../CoverImage';
 import { scrollToY } from '../SmoothScroll';
+import { EASE, DURATION, RISE_Y, CARD_HOVER } from '../../lib/motion';
 
 export const BlogPreviewSection: React.FC = () => {
   const { articles, navigateToArticle, setCurrentPage } = useApp();
@@ -22,10 +23,10 @@ export const BlogPreviewSection: React.FC = () => {
     >
       <div className="max-w-7xl mx-auto">
         <motion.div
-          initial={{ opacity: 0, y: 25 }}
+          initial={{ opacity: 0, y: RISE_Y }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-50px' }}
-          transition={{ duration: 0.6 }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: DURATION, ease: EASE }}
           className="flex flex-col sm:flex-row sm:items-end justify-between mb-14 gap-6"
         >
           <div>
@@ -59,11 +60,11 @@ export const BlogPreviewSection: React.FC = () => {
           {publishedArticles.map((article, idx) => (
             <motion.article
               key={article.id}
-              initial={{ opacity: 0, y: 45, scale: 0.94 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, margin: '-50px' }}
-              transition={{ duration: 0.65, delay: idx * 0.07, ease: [0.16, 1, 0.3, 1] }}
-              whileHover={{ y: -12, scale: 1.03, boxShadow: '0 32px 56px -12px rgba(37, 150, 190, 0.15)' }}
+              initial={{ opacity: 0, y: RISE_Y }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: DURATION, delay: idx * 0.07, ease: EASE }}
+              whileHover={CARD_HOVER}
               onClick={() => navigateToArticle(article.slug)}
               className="group flex flex-col justify-between bg-white rounded-2xl overflow-hidden border border-neutral-200/60 shadow-sm hover:shadow-md hover:border-neutral-300 transition-all duration-300 cursor-pointer"
             >
@@ -78,9 +79,6 @@ export const BlogPreviewSection: React.FC = () => {
                   </motion.div>
                   <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent" />
                   <motion.span
-                    initial={{ opacity: 0, y: -8 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: idx * 0.07 + 0.1 }}
                     className="absolute top-5 left-5 px-4 py-2 rounded-full bg-gradient-to-r from-[#2596be] to-[#1d7b9c] backdrop-blur-xl text-[11px] font-semibold text-white border border-white/30 shadow-lg shadow-[#2596be]/20"
                   >
                     {article.category}
@@ -88,9 +86,6 @@ export const BlogPreviewSection: React.FC = () => {
                 </motion.div>
 
                 <motion.div
-                  initial={{ opacity: 0 }}
-                  whileInView={{ opacity: 1 }}
-                  transition={{ duration: 0.5, delay: idx * 0.07 + 0.1 }}
                   className="p-7 space-y-4"
                 >
                   <div className="flex items-center gap-4 text-xs text-neutral-500 font-medium">
@@ -128,9 +123,6 @@ export const BlogPreviewSection: React.FC = () => {
               </div>
 
               <motion.div
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                transition={{ duration: 0.5, delay: idx * 0.07 + 0.12 }}
                 className="px-7 py-5 flex items-center justify-end border-t border-neutral-100 text-xs text-neutral-700 font-medium group-hover:text-[#2596be] transition-colors"
               >
                 <motion.span

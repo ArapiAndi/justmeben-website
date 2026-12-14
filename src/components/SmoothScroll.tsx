@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import Lenis from 'lenis';
 import { motion } from 'motion/react';
+import { DURATION, EASE } from '../lib/motion';
 
 let activeLenis: Lenis | null = null;
 
@@ -29,13 +30,14 @@ export const SmoothScroll: React.FC = () => {
   return null;
 };
 
-// Each home section rises softly into place as it enters the viewport.
+// Each home section fades in as it enters the viewport; its own elements then rise into place
+// with the shared motion settings (src/lib/motion.ts), so nothing moves twice.
 export const Reveal: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <motion.div
-    initial={{ opacity: 0, y: 56 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, margin: '0px 0px -12% 0px' }}
-    transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+    initial={{ opacity: 0 }}
+    whileInView={{ opacity: 1 }}
+    viewport={{ once: true, margin: '-60px' }}
+    transition={{ duration: DURATION, ease: EASE }}
   >
     {children}
   </motion.div>

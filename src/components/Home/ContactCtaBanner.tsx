@@ -4,6 +4,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { isWpMode } from '../../config/wp';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { motion, useScroll, useTransform } from 'motion/react';
+import { EASE, DURATION, RISE_Y } from '../../lib/motion';
 
 export const ContactCtaBanner: React.FC = () => {
   const { openContactModal } = useApp();
@@ -26,10 +27,10 @@ export const ContactCtaBanner: React.FC = () => {
         {/* Enhanced Premium Banner with Sophisticated Parallax */}
         <motion.div
           ref={bannerRef}
-          initial={{ opacity: 0, scale: 0.95, y: 30 }}
-          whileInView={{ opacity: 1, scale: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+          initial={{ opacity: 0, y: RISE_Y }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: DURATION, ease: EASE }}
           className="relative rounded-2xl overflow-hidden min-h-[480px] sm:min-h-[560px] flex items-center justify-center text-center shadow-lg bg-neutral-900 group"
         >
           {/* Executive imagery with Enhanced Parallax */}
@@ -47,10 +48,10 @@ export const ContactCtaBanner: React.FC = () => {
           {/* Centered Premium Content */}
           <div className="relative z-10 max-w-3xl mx-auto px-8 py-16 flex flex-col items-center space-y-8">
             <motion.div
-              initial={{ opacity: 0, scale: 0.85, y: 20 }}
-              whileInView={{ opacity: 1, scale: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.1 }}
+              initial={{ opacity: 0, y: RISE_Y }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: DURATION, delay: 0.1, ease: EASE }}
               className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#2596be]/15 border border-[#2596be]/30 text-xs font-semibold text-[#a5e1f7] uppercase tracking-wider"
             >
               <Sparkles className="w-4 h-4 text-[#2596be]" />
@@ -58,10 +59,10 @@ export const ContactCtaBanner: React.FC = () => {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 25 }}
+              initial={{ opacity: 0, y: RISE_Y }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7, delay: 0.15 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: DURATION, delay: 0.15, ease: EASE }}
               className="space-y-3"
             >
               <h2
@@ -87,10 +88,10 @@ export const ContactCtaBanner: React.FC = () => {
             </motion.div>
 
             <motion.p
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: RISE_Y }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.25 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: DURATION, delay: 0.25, ease: EASE }}
               className="text-white/85 text-base sm:text-lg font-light max-w-2xl leading-relaxed whitespace-pre-line"
             >
               {isWpMode ? t('contact.supportText') : t('contact.description')}
@@ -98,10 +99,10 @@ export const ContactCtaBanner: React.FC = () => {
 
             {isWpMode && (
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: RISE_Y }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: 0.28 }}
+                viewport={{ once: true, margin: '-60px' }}
+                transition={{ duration: DURATION, delay: 0.28, ease: EASE }}
                 className="flex flex-col items-center gap-4 max-w-2xl"
               >
                 <div className="inline-flex flex-col sm:flex-row items-center gap-1 sm:gap-2 px-5 py-2.5 rounded-2xl sm:rounded-full bg-white/10 border border-white/20 text-sm sm:text-base">
@@ -116,11 +117,11 @@ export const ContactCtaBanner: React.FC = () => {
             )}
 
             <motion.button
-              initial={{ opacity: 0, scale: 0.9, y: 15 }}
-              whileInView={{ opacity: 1, scale: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              whileHover={{ scale: 1.08, y: -4, boxShadow: '0 24px 48px rgba(37, 150, 190, 0.4)' }}
+              initial={{ opacity: 0, y: RISE_Y }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: DURATION, delay: 0.3, ease: EASE }}
+              whileHover={{ y: -3, boxShadow: '0 18px 36px -12px rgba(37, 150, 190, 0.45)', transition: { duration: 0.3, delay: 0, ease: EASE } }}
               whileTap={{ scale: 0.94 }}
               id="cta-banner-btn"
               onClick={openContactModal}

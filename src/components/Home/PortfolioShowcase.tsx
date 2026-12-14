@@ -4,6 +4,7 @@ import { PORTFOLIO_ITEMS } from '../../data/initialData';
 import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'motion/react';
 import { scrollToY } from '../SmoothScroll';
+import { EASE, DURATION, RISE_Y, CARD_HOVER } from '../../lib/motion';
 
 export const PortfolioShowcase: React.FC = () => {
   const { setCurrentPage } = useApp();
@@ -37,10 +38,10 @@ export const PortfolioShowcase: React.FC = () => {
       <div className="max-w-7xl mx-auto">
         {/* Header Section with Smooth Scroll Reveal */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: RISE_Y }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: DURATION, ease: EASE }}
           style={{ opacity: headerOpacity }}
           className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-14"
         >
@@ -83,10 +84,10 @@ export const PortfolioShowcase: React.FC = () => {
             {/* Card 1: Premium Light Text Card */}
             <motion.div
               key={`card-left-${currentIndex}`}
-              initial={{ opacity: 0, y: 35, scale: 0.93 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-              whileHover={{ y: -10, scale: 1.02, boxShadow: '0 32px 56px -16px rgba(37, 150, 190, 0.25)' }}
+              initial={{ opacity: 0, y: RISE_Y }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: DURATION, ease: EASE }}
+              whileHover={CARD_HOVER}
               className="rounded-3xl p-9 bg-gradient-to-br from-[#e8f5fa] to-white border border-[#2596be]/25 flex flex-col justify-between min-h-[400px] shadow-lg relative overflow-hidden transition-all duration-400 group will-change-transform"
             >
               {/* Animated background circles */}
@@ -103,9 +104,9 @@ export const PortfolioShowcase: React.FC = () => {
 
               <div className="relative z-10 space-y-6">
                 <motion.div
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: RISE_Y }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.1 }}
+                  transition={{ duration: DURATION, delay: 0.1, ease: EASE }}
                   className="flex items-center gap-2.5 text-[#155e78] font-bold tracking-wider text-xs uppercase"
                 >
                   <motion.div
@@ -119,9 +120,9 @@ export const PortfolioShowcase: React.FC = () => {
                 </motion.div>
 
                 <motion.div
-                  initial={{ opacity: 0, y: 15 }}
+                  initial={{ opacity: 0, y: RISE_Y }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.15 }}
+                  transition={{ duration: DURATION, delay: 0.15, ease: EASE }}
                   className="space-y-3"
                 >
                   <h3 className="text-2xl sm:text-3xl font-semibold text-neutral-900 leading-tight">
@@ -136,7 +137,7 @@ export const PortfolioShowcase: React.FC = () => {
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
+                transition={{ duration: DURATION, delay: 0.2, ease: EASE }}
                 className="pt-7 relative z-10 flex items-center justify-between border-t border-[#2596be]/30 text-xs text-neutral-700 group-hover:text-[#155e78]"
               >
                 <span className="font-semibold">Sector: {PORTFOLIO_ITEMS[currentIndex % PORTFOLIO_ITEMS.length].sector}</span>
@@ -147,10 +148,10 @@ export const PortfolioShowcase: React.FC = () => {
             {/* Card 2: Enhanced Photography Card */}
             <motion.div
               key={`card-mid-${currentIndex}`}
-              initial={{ opacity: 0, scale: 0.92, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-              whileHover={{ y: -10, scale: 1.02, boxShadow: '0 32px 64px -16px rgba(37, 150, 190, 0.2)' }}
+              initial={{ opacity: 0, y: RISE_Y }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: DURATION, delay: 0.1, ease: EASE }}
+              whileHover={CARD_HOVER}
               className="rounded-3xl overflow-hidden shadow-xl min-h-[400px] relative bg-neutral-900 group transition-all duration-400"
             >
               <motion.img
@@ -167,9 +168,9 @@ export const PortfolioShowcase: React.FC = () => {
                 className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent group-hover:from-black/90"
               />
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: RISE_Y }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
+                transition={{ duration: DURATION, delay: 0.2, ease: EASE }}
                 className="absolute bottom-0 left-0 right-0 p-7 text-white backdrop-blur-sm bg-black/30"
               >
                 <motion.span
@@ -187,10 +188,10 @@ export const PortfolioShowcase: React.FC = () => {
             {/* Card 3: Premium Dark Card */}
             <motion.div
               key={`card-right-${currentIndex}`}
-              initial={{ opacity: 0, y: 35, scale: 0.93 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              whileHover={{ y: -10, scale: 1.02, boxShadow: '0 32px 56px -16px rgba(37, 150, 190, 0.3)' }}
+              initial={{ opacity: 0, y: RISE_Y }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: DURATION, delay: 0.2, ease: EASE }}
+              whileHover={CARD_HOVER}
               className="rounded-3xl p-9 bg-gradient-to-br from-[#0f2635] to-[#122e3b] text-white flex flex-col justify-between min-h-[400px] shadow-xl relative overflow-hidden border border-[#2596be]/35 transition-all duration-400 group"
             >
               {/* Animated accent circles */}
@@ -202,9 +203,9 @@ export const PortfolioShowcase: React.FC = () => {
 
               <div className="relative z-10 space-y-6">
                 <motion.div
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: RISE_Y }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.25 }}
+                  transition={{ duration: DURATION, delay: 0.25, ease: EASE }}
                   className="flex items-center gap-2.5 text-[#a5e1f7] font-bold tracking-wider text-xs uppercase"
                 >
                   <span>{PORTFOLIO_ITEMS[(currentIndex + 1) % PORTFOLIO_ITEMS.length].logoText}</span>
@@ -216,9 +217,9 @@ export const PortfolioShowcase: React.FC = () => {
                 </motion.div>
 
                 <motion.div
-                  initial={{ opacity: 0, y: 15 }}
+                  initial={{ opacity: 0, y: RISE_Y }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.3 }}
+                  transition={{ duration: DURATION, delay: 0.3, ease: EASE }}
                   className="space-y-3"
                 >
                   <h3 className="text-2xl sm:text-3xl font-semibold text-white leading-tight">
@@ -233,7 +234,7 @@ export const PortfolioShowcase: React.FC = () => {
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.35 }}
+                transition={{ duration: DURATION, delay: 0.35, ease: EASE }}
                 className="pt-7 relative z-10 flex items-center justify-between border-t border-white/20 text-xs text-white/80 group-hover:text-[#a5e1f7]"
               >
                 <span className="font-semibold">Sector: {PORTFOLIO_ITEMS[(currentIndex + 1) % PORTFOLIO_ITEMS.length].sector}</span>
@@ -244,9 +245,9 @@ export const PortfolioShowcase: React.FC = () => {
 
           {/* Enhanced Carousel Navigation */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: RISE_Y }}
             whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
+            transition={{ duration: DURATION, delay: 0.3, ease: EASE }}
             className="mt-14 flex items-center justify-between"
           >
             {/* Progress line indicator with animated gradient */}
